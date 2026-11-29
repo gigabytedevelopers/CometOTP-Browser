@@ -67,6 +67,7 @@ fills them into sign-in pages.
 
 | Permission | Justification |
 | --- | --- |
+| `activeTab` | When the person opens the popup, reads the address of the tab in front, and only that tab's, to list the codes for that site first. The address stays on the computer and is not kept. |
 | `alarms` | Checks every 15 minutes for a newer encrypted copy of the person's services from their phone. |
 | `idle` | Locks the extension after the time without input the person chose, and when the computer locks. |
 | `scripting` | Runs the content script that puts a CometOTP button in one-time-code fields, only once the person turns on "Fill codes into sites". |

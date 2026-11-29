@@ -293,6 +293,7 @@ adds it:
 
 | Permission | Why |
 | --- | --- |
+| `activeTab` | To read the address of the tab in front when the person opens the popup, and only that tab's, so the popup puts that site's codes first. |
 | `alarms` | To download the vault every 15 minutes, as the background does not stay running. |
 | `idle` | To lock after 15 minutes without input, and when the computer locks. |
 | `scripting` | To run the content script for filling codes, once access to sites is granted. |

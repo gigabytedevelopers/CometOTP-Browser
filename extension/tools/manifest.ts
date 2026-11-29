@@ -15,12 +15,15 @@ export const GECKO_ID = 'cometotp@gigabytedevelopers.com';
  * Permissions the extension may request, each argued for in the pull request that added it, as
  * browsers may show them to people when they install. tools/check.ts refuses a build that asks
  * for anything else. None of these shows an install warning.
+ * - activeTab: when the person clicks the toolbar button, to read the address of the tab in front,
+ *   and only that tab's, so the popup can put that site's codes first. It gives nothing for other
+ *   tabs, or once the tab goes to another page.
  * - alarms: to check for a newer vault every 15 minutes.
  * - idle: to lock after 15 minutes without input and when the computer locks.
  * - scripting: to run the content script for filling codes, once access to sites is granted.
  * - storage: for storage.session, which holds the local key in memory while unlocked.
  */
-export const ALLOWED_PERMISSIONS: readonly string[] = ['alarms', 'idle', 'scripting', 'storage'];
+export const ALLOWED_PERMISSIONS: readonly string[] = ['activeTab', 'alarms', 'idle', 'scripting', 'storage'];
 
 /**
  * Access to sites, asked for only when the person turns on filling codes into sites, never at

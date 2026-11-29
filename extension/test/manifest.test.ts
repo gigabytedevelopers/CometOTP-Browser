@@ -40,9 +40,9 @@ describe('manifest', () => {
     });
   });
 
-  it('asks only for alarms, idle, scripting and storage, and keeps the strict content security policy', () => {
+  it('asks only for activeTab, alarms, idle, scripting and storage, and keeps the strict content security policy', () => {
     for (const m of [chromium, firefox]) {
-      assert.deepEqual(m.permissions, ['alarms', 'idle', 'scripting', 'storage']);
+      assert.deepEqual(m.permissions, ['activeTab', 'alarms', 'idle', 'scripting', 'storage']);
       for (const key of ['optional_permissions', 'host_permissions']) {
         assert.equal(key in m, false, key);
       }
