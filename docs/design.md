@@ -115,7 +115,12 @@ the pairing QR.
   quits and is not readable by content scripts. It survives the MV3 service worker being stopped.
 - **Auto-lock:** after 15 idle minutes (configurable), when the computer locks (`idle` API, unless
   turned off in the settings) and when the browser quits. The locked popup says why it locked.
-- **Popup:** services with search, the current code and its countdown; click to copy.
+- **Popup:** services with search, the current code and its countdown; click to copy. The
+  services for the site of the tab in front come first, ordered as the fill menu orders them:
+  linked, then issuer matches, leaving out those taken off the site. Issuer matches say they were
+  matched by name and to check the address, for the same look-alike domains. The popup learns the
+  tab's address through `activeTab`, only for the click that opened it, and keeps nothing; copying
+  a code links nothing.
 - **Filling:** once the person turns it on, which asks the browser for access to sites (never at
   install), a small CometOTP button in one-time-code fields lists the services linked to the
   site first, then issuer matches, then every other service; choosing one fills its code into that
@@ -180,7 +185,7 @@ it changes, when and from where the browser checks it).
 | Thief of the locked computer | Copy the browser profile. | Read it without the extension password or passkey: Argon2id makes guessing slow, so this depends on the password's strength. |
 | Malware on the computer while unlocked | Read every shared secret, and passwords stored in the browser. | This is the accepted cost. Auto-lock shortens the window; switching a service off keeps it phone-only. |
 | Another extension or a web page | See codes filled into pages, as with typing. | Read the extension's storage, or receive secrets: content scripts never hold them. |
-| Phishing site | Show a fake code field. | Get a code without the user choosing a service; linked services only appear on their own sites. |
+| Phishing site | Show a fake code field, or a look-alike address for the popup. | Get a code without the user choosing a service; linked services only appear on their own sites, and the popup flags services matched only by name. |
 | Thief of the phone | Nothing new. | Read `browsers.dat` without unlocking CometOTP. |
 | Out of scope | A compromised OS on either device. | |
 

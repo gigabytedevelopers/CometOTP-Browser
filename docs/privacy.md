@@ -1,6 +1,6 @@
 # CometOTP browser extension: privacy policy
 
-Last updated: 24 October 2026
+Last updated: 29 November 2026
 
 This policy covers the CometOTP browser extension and the relay it syncs through. Gigabyte
 Developers makes both, and runs the official relay at `relay.gigabytedevelopers.com`. The CometOTP
@@ -69,6 +69,11 @@ can also run your own relay ([running your own](self-hosting.md)); then that rel
 nothing reaches ours.
 
 ## Web pages
+
+When you open the extension's popup from the browser toolbar, the browser lets it read the address
+of the tab in front, and only that tab's. The popup uses it to list the codes for that site first,
+on your computer: it does not keep the address, send it anywhere, or read anything from the page.
+This covers no other tab, and ends when that tab moves to another page.
 
 Only if you turn on **Fill codes into sites** in the extension's settings does it ask your browser
 for access to sites. It then runs a script on https sites that looks for one-time-code fields, to
