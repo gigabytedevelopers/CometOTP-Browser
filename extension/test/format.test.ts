@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { badgeColor, groupCode, initials, matches, skewText, updatedText } from '../src/popup/format.js';
+import { siteHost } from '../src/fill/sites.js';
+import { badgeColor, forSite, groupCode, initials, matches, skewText, updatedText } from '../src/popup/format.js';
 
 describe('popup formatting', () => {
   it('groups codes as CometOTP does, and leaves Steam codes whole', () => {
@@ -51,5 +52,35 @@ describe('popup formatting', () => {
     assert.equal(skewText(45_000), '45 seconds');
     assert.equal(skewText(-90_000), '90 seconds');
     assert.equal(skewText(300_000), '5 minutes');
+  });
+});
+
+describe('the services the popup lists first for the site in front', () => {
+  const github = { id: 'gh', issuer: 'GitHub' };
+  const google = { id: 'gg', issuer: 'Google' };
+  const okta = { id: 'ok', issuer: 'Okta' };
+  const all = [github, google, okta];
+
+  it('lists every service among the rest, in the vault’s order, without a site', () => {
+    assert.deepEqual(forSite(all, null, { ok: ['github.com'] }, {}), { linked: [], matching: [], others: all });
+    // Pages that are not https have no site, as for filling.
+    assert.deepEqual(forSite(all, siteHost('http://github.com/login'), {}, {}).others, all);
+  });
+
+  it('puts the services filled on the site first, then those named like it', () => {
+    const groups = forSite(all, siteHost('https://www.github.com/sessions/two-factor'), { ok: ['github.com'] }, {});
+    assert.deepEqual(groups, { linked: [okta], matching: [github], others: [google] });
+  });
+
+  it('offers a look-alike site a service by its name only, until the service is filled on its own site', () => {
+    assert.deepEqual(forSite(all, 'github.top', {}, {}).matching, [github]);
+    const linked = forSite(all, 'github.top', { gh: ['github.com'] }, {});
+    assert.deepEqual([linked.linked, linked.matching], [[], []]);
+    assert.deepEqual(forSite(all, 'github.com', { gh: ['github.com'] }, {}).linked, [github]);
+  });
+
+  it('leaves out a service the person took off the site', () => {
+    const groups = forSite(all, 'github.com', {}, { gh: ['github.com'] });
+    assert.deepEqual(groups, { linked: [], matching: [], others: all });
   });
 });

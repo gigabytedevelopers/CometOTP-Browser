@@ -1,6 +1,8 @@
 // How the popup writes services and codes, apart from the page.
 import type { Service } from '@cometotp/protocol';
 
+import { offer, type Links, type Offer } from '../fill/sites.js';
+
 /** A code in two groups, as CometOTP shows it: "123 456", "1234 5678"; Steam's as it is. */
 export function groupCode(code: string, type: Service['type'] = 'totp'): string {
   if (type === 'steam' || code.length < 6) return code;
@@ -54,4 +56,13 @@ export function skewText(skewMs: number): string {
   const seconds = Math.round(Math.abs(skewMs) / 1000);
   if (seconds < 120) return `${seconds} seconds`;
   return `${Math.round(seconds / 60)} minutes`;
+}
+
+/**
+ * What the popup lists for the site of the tab in front, as the fill menu does (src/fill/sites.ts,
+ * offer): the services filled there, then those whose issuer names it, then the rest. Without a
+ * site, such as a page that is not https, every service is among the rest.
+ */
+export function forSite<S extends { id: string; issuer: string }>(services: S[], host: string | null, links: Links, hidden: Links): Offer<S> {
+  return host ? offer(services, links, host, hidden) : { linked: [], matching: [], others: [...services] };
 }

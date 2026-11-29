@@ -134,6 +134,8 @@ declare namespace chrome.tabs {
 
   /** The tabs showing these addresses, among the sites the extension has access to. */
   function query(filter: { url: string[] }): Promise<Tab[]>;
+  /** The tab in front, in the window of the page asking; its url only with access (activeTab). */
+  function query(filter: { active: true; currentWindow: true }): Promise<Tab[]>;
 
   /** Sends a message to the extension's content script in one frame of a tab. */
   function sendMessage(tabId: number, message: unknown, options: { frameId: number }): Promise<unknown>;

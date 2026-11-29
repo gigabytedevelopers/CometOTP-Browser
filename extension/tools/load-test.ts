@@ -4,8 +4,9 @@
 // the lock as a person would, through the popup (see exerciseLock), and in Chrome adds a passkey
 // on a virtual authenticator with the PRF extension, on the settings page, and unlocks with it
 // (see exercisePasskey). It changes the settings (see exerciseSettings). Last, it pairs with a
-// stand-in phone through a relay it starts on this computer (see exercisePairing), fills codes
-// into a page it serves (see exerciseFill) and lists many sites (see exerciseSites), then checks
+// stand-in phone through a relay it starts on this computer (see exercisePairing), checks that the
+// popup lists the services of the page in front first (see exercisePopupSite), fills codes into a
+// page it serves (see exerciseFill) and lists many sites (see exerciseSites), then checks
 // the codes against the protocol package's, that a change on the phone reaches the popup, that
 // locking takes them away, and that the phone removing the browser wipes its copy (see
 // exerciseSync); it pairs again and disconnects from the browser (see exerciseDisconnect).
@@ -524,6 +525,7 @@ async function loadInChrome(binary: string, built: string, relay: string, pages:
     });
     await exerciseSettings(evaluate, openChrome);
     const phone = await exercisePairing(evaluate, openChrome, relay);
+    await exercisePopupSite(evaluate, openChrome, phone, pages);
 
     // Pages act as focused, as in a window in front. Frames from elsewhere run as targets of their
     // own: Chrome lists those there are, and each is attached to once.
@@ -647,6 +649,7 @@ async function loadInFirefox(binary: string, built: string, relay: string, pages
       };
       await exerciseSettings(evaluate, openFirefox);
       const phone = await exercisePairing(evaluate, openFirefox, relay);
+      await exercisePopupSite(evaluate, openFirefox, phone, pages);
       const tree = async () => {
         const { contexts } = await bidi.send('browsingContext.getTree', { root: context });
         const all: { context: string; url: string; children?: unknown[] }[] = [];
@@ -872,6 +875,42 @@ async function exerciseSync(evaluate: Evaluate, open: (path: string) => Promise<
   if ((await evaluate(readRecord('pairing'))) !== 'null') throw new Error('The pairing was kept after the phone removed the browser');
   if ((await evaluate(readRecord('vault-blob'))) !== 'null') throw new Error('The copy was kept after the phone removed the browser');
   if ((await evaluate("String(document.querySelectorAll('#services li').length)")) !== '0') throw new Error('The popup kept the rows');
+}
+
+/**
+ * After pairing: with a page from 127.0.0.1 in front, the popup lists the service linked to that
+ * host under it, and not among the rest; once the tab is gone, among the rest again. A person's
+ * click on the toolbar button gives the popup the tab's address (activeTab), which a test cannot
+ * make; this build's access to sites gives it too. The popup runs in a tab of its own here, so the
+ * page opens in another tab, in front, and the popup's tab is put in front again afterwards.
+ */
+async function exercisePopupSite(evaluate: Evaluate, open: (path: string) => Promise<void>, phone: PhoneVault, pages: Pages): Promise<void> {
+  const id = JSON.stringify(phone.services[0]!.id);
+  /** Runs `body` in the popup with the extension's own links and lock modules, and the local key. */
+  const withLinks = (body: string) => `(async () => {
+    const links = await import(new URL('../fill/links.js', location.href).href);
+    const key = await (await import(new URL('../lock/lock.js', location.href).href)).localKey();
+    ${body}
+  })()`;
+  const siteTitle = "(() => { const title = document.getElementById('site-title'); return title.hidden ? '' : title.textContent; })()";
+  const rest = "JSON.stringify([...document.querySelectorAll('#services .issuer')].map((e) => e.textContent))";
+
+  await open('popup/popup.html');
+  await attribute(evaluate, 'the popup to show the codes', 'document.body.dataset.codes', (v) => v === '1');
+  await evaluate(withLinks(`await links.addLink(key, ${id}, '127.0.0.1'); return 'linked';`));
+  const tab = await evaluate(`chrome.tabs.create({ url: ${JSON.stringify(`${pages.origin}/fill.html`)} }).then((tab) => String(tab.id))`);
+  await open('popup/popup.html');
+  await attribute(evaluate, 'the popup to list the services of the page in front first', siteTitle, (v) => v === 'On 127.0.0.1');
+  const first = await evaluate("JSON.stringify([...document.querySelectorAll('#site-linked .issuer')].map((e) => e.textContent))");
+  if (first !== '["GitHub"]') throw new Error(`The popup listed ${first} for the page in front, not the service linked to it`);
+  if ((await evaluate(rest)) !== '[]') throw new Error('The popup listed the service of the page in front among the rest too');
+
+  await evaluate(`chrome.tabs.remove(${tab}).then(() => 'closed')`);
+  await evaluate("chrome.tabs.getCurrent().then((own) => chrome.tabs.update(own.id, { active: true })).then(() => 'in front')");
+  await evaluate(withLinks(`await links.forgetLink(key, ${id}, '127.0.0.1'); return 'forgotten';`));
+  await open('popup/popup.html');
+  await attribute(evaluate, 'the popup to list the service among the rest again', rest, (v) => v === '["GitHub"]');
+  if ((await evaluate(siteTitle)) !== '') throw new Error('The popup still listed services for a page that is gone');
 }
 
 /** Pages to fill codes into, served on 127.0.0.1, with a frame from localhost: another host. */
@@ -1189,7 +1228,7 @@ for (const browser of browsers) {
         ? 'a passkey unlocks it'
         : `passkeys ${firefoxPasskeys === 'unsupported' ? 'are not offered (no PRF)' : 'are offered'}`;
     console.log(
-      `${browser.name}: the ${browser.target} build loads, its popup reaches the background (${version()}), the lock works, ${passkeys}, its settings work, it pairs with a phone, fills codes into a page, lists many sites, its codes follow the phone's, and it disconnects`,
+      `${browser.name}: the ${browser.target} build loads, its popup reaches the background (${version()}), the lock works, ${passkeys}, its settings work, it pairs with a phone, its popup lists the page in front first, it fills codes into a page, lists many sites, its codes follow the phone's, and it disconnects`,
     );
   } catch (error) {
     failed = true;

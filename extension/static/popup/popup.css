@@ -227,6 +227,14 @@ h2 {
   padding: 0;
 }
 
+/* The titles over the site's services and the rest, when the site has some. */
+.section {
+  margin: 8px 0 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
 .service {
   display: flex;
   align-items: center;
