@@ -1,6 +1,6 @@
-// Messages for filling, between the content script, the background and the menu page. Only the
-// extension's own scripts can send them; each receiver also checks who sent one, from what the
-// browser says about the sender.
+// Messages for filling, between the content script, the background, the menu page and the window that
+// confirms a fill. Only the extension's own scripts can send them; each receiver also checks who
+// sent one, from what the browser says about the sender.
 import type { Service } from '@cometotp/protocol';
 
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -49,6 +49,11 @@ export type MenuEntry = Pick<Service, 'id' | 'issuer' | 'label' | 'initials' | '
   elsewhere: string[];
 };
 
+/** A service's name in a sentence. */
+export function display({ issuer, label }: MenuEntry): string {
+  return issuer && label ? `${issuer} (${label})` : issuer || label;
+}
+
 export interface MenuList {
   /** "ready", or why there is nothing to list. */
   state: 'ready' | 'locked' | 'unpaired' | 'empty';
@@ -57,11 +62,33 @@ export interface MenuList {
   others: MenuEntry[];
 }
 
-/** Menu page → background: fill the code of this service. The answer is a boolean. */
+/** Menu page → background: fill the code of this service. The answer is a FillChosen. */
 export interface FillChoose {
   type: 'fill-choose';
   menu: string;
   service: string;
+}
+
+/** What came of a choice: the code was filled, a window asks the person first, or neither. */
+export type FillChosen = 'filled' | 'asked' | 'failed';
+
+/** Confirmation window → background: what it asks about. The answer is a FillQuestion or null. */
+export interface FillAsked {
+  type: 'fill-asked';
+  /** The window's one-time name. */
+  ask: string;
+}
+
+export interface FillQuestion {
+  /** The page's host, without "www.". */
+  host: string;
+  service: MenuEntry;
+}
+
+/** Confirmation window → background: the person confirmed the fill. The answer is a boolean. */
+export interface FillConfirm {
+  type: 'fill-confirm';
+  ask: string;
 }
 
 /**
@@ -81,7 +108,10 @@ export interface FillSize {
   height: number;
 }
 
-/** Background → content script: the code to fill into the field the menu was opened for. */
+/**
+ * Background → content script: the code to fill into the field the menu was opened for. The answer
+ * is true, or nothing once that menu has closed.
+ */
 export interface FillCode {
   type: 'fill-code';
   menu: string;
@@ -124,6 +154,18 @@ export function isMenuList(value: unknown): value is MenuList {
 
 export function isFillChoose(value: unknown): value is FillChoose {
   return isObject(value) && value.type === 'fill-choose' && typeof value.menu === 'string' && typeof value.service === 'string';
+}
+
+export function isFillAsked(value: unknown): value is FillAsked {
+  return isObject(value) && value.type === 'fill-asked' && typeof value.ask === 'string';
+}
+
+export function isFillQuestion(value: unknown): value is FillQuestion {
+  return isObject(value) && typeof value.host === 'string' && isObject(value.service);
+}
+
+export function isFillConfirm(value: unknown): value is FillConfirm {
+  return isObject(value) && value.type === 'fill-confirm' && typeof value.ask === 'string';
 }
 
 export function isFillForget(value: unknown): value is FillForget {

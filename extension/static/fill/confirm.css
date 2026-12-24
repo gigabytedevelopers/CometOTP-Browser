@@ -1,0 +1,22 @@
+/* The window that confirms a fill: the popup's styles, in a window of its own. */
+
+main {
+  width: auto;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+h1,
+#text,
+.actions button {
+  /* An address may be long, and must show whole. */
+  overflow-wrap: anywhere;
+}
+
+h1 {
+  margin: 12px 0 8px;
+}
+
+.actions {
+  margin-top: 12px;
+}

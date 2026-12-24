@@ -9,8 +9,30 @@
 // (tools/load-test.ts relies on it). If the person turned usage statistics on, it sends them,
 // for its pages and for the codes it fills.
 import { updateContentScript } from './fill/access.js';
-import { chooseService, claimMenu, forgetService, listMenu, mayFill, openMenu, passOn } from './fill/menus.js';
-import { isFillChoose, isFillClaim, isFillClose, isFillForget, isFillHere, isFillList, isFillOpen, isFillSize } from './fill/messages.js';
+import {
+  chooseService,
+  claimMenu,
+  confirmFill,
+  forgetService,
+  listMenu,
+  mayFill,
+  openMenu,
+  passOn,
+  question,
+  windowClosed,
+} from './fill/menus.js';
+import {
+  isFillAsked,
+  isFillChoose,
+  isFillClaim,
+  isFillClose,
+  isFillConfirm,
+  isFillForget,
+  isFillHere,
+  isFillList,
+  isFillOpen,
+  isFillSize,
+} from './fill/messages.js';
 import { lock } from './lock/lock.js';
 import { isPing, isUsage, type Pong } from './messages.js';
 import { idleAction } from './settings/choices.js';
@@ -77,6 +99,8 @@ chrome.runtime.onInstalled.addListener(() => void updateContentScript());
 chrome.permissions.onAdded.addListener(() => void updateContentScript(true));
 chrome.permissions.onRemoved.addListener(() => void updateContentScript());
 
+chrome.windows.onRemoved.addListener((windowId) => void windowClosed(windowId));
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (isPing(message)) {
     const pong: Pong = { type: 'pong', version: chrome.runtime.getManifest().version };
@@ -94,6 +118,18 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   } else if (isFillChoose(message)) {
     void chooseService(message.menu, message.service, sender).then(
+      (chosen) => {
+        sendResponse(chosen);
+        if (chosen === 'filled') void sendUsage('code_filled');
+      },
+      () => sendResponse('failed'),
+    );
+    return true;
+  } else if (isFillAsked(message)) {
+    void question(message.ask, sender).then(sendResponse, () => sendResponse(null));
+    return true;
+  } else if (isFillConfirm(message)) {
+    void confirmFill(message.ask, sender).then(
       (filled) => {
         sendResponse(filled);
         if (filled) void sendUsage('code_filled');

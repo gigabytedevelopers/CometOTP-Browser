@@ -15,6 +15,9 @@ import { unzip } from './unzip.js';
 const EXPECTED = [
   'background.js',
   'fill/access.js',
+  'fill/confirm.css',
+  'fill/confirm.html',
+  'fill/confirm.js',
   'fill/content.js',
   'fill/detect.js',
   'fill/field.js',

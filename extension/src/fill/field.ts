@@ -261,7 +261,7 @@ window.addEventListener('resize', place, { passive: true });
 
 // The background passes on the menu's size and its closing, and sends its code. Only the extension
 // can message a content script; each message must also name the open menu.
-chrome.runtime.onMessage.addListener((message, sender) => {
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (sender.id !== chrome.runtime.id) return;
   if (!menu?.name || (message as { menu?: unknown }).menu !== menu.name) return;
   if (isFillSize(message)) {
@@ -269,6 +269,8 @@ chrome.runtime.onMessage.addListener((message, sender) => {
     place();
   } else if (isFillCode(message)) {
     const { target } = menu;
+    // Answered first: the page may leave as soon as its field is filled.
+    sendResponse(true);
     closeMenu(false);
     fill(target, message.code);
   } else if (isFillClose(message)) {

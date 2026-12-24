@@ -530,17 +530,18 @@ async function loadInChrome(binary: string, built: string, relay: string, pages:
     // Pages act as focused, as in a window in front. Frames from elsewhere run as targets of their
     // own: Chrome lists those there are, and each is attached to once.
     await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true }, sessionId);
-    const frameSessions = new Map<string, string>();
-    const inFrame = async (part: string, expression: string) => {
+    const sessions = new Map<string, string>();
+    const runIn = async (type: 'iframe' | 'page', part: string, expression: string) => {
       const { targetInfos } = await cdp.send('Target.getTargets');
-      const frame = (targetInfos as { targetId: string; type: string; url: string }[]).find((t) => t.type === 'iframe' && t.url.includes(part));
-      if (!frame) return undefined;
-      let frameSession = frameSessions.get(frame.targetId);
-      if (!frameSession) {
-        ({ sessionId: frameSession } = await cdp.send('Target.attachToTarget', { targetId: frame.targetId, flatten: true }));
-        frameSessions.set(frame.targetId, frameSession!);
+      const target = (targetInfos as { targetId: string; type: string; url: string }[]).find((t) => t.type === type && t.url.includes(part));
+      if (!target) return undefined;
+      let session = sessions.get(target.targetId);
+      if (!session) {
+        ({ sessionId: session } = await cdp.send('Target.attachToTarget', { targetId: target.targetId, flatten: true }));
+        sessions.set(target.targetId, session!);
+        if (type === 'page') await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true }, session);
       }
-      const reply = await cdp.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }, frameSession);
+      const reply = await cdp.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }, session);
       if (reply.exceptionDetails) throw new Error(JSON.stringify(reply.exceptionDetails));
       return typeof reply.result?.value === 'string' ? (reply.result.value as string) : undefined;
     };
@@ -557,7 +558,8 @@ async function loadInChrome(binary: string, built: string, relay: string, pages:
             await cdp.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 }, sessionId);
           }
         },
-        inFrame,
+        inFrame: (part, expression) => runIn('iframe', part, expression),
+        inWindow: (part, expression) => runIn('page', part, expression),
         frames: async () => {
           const { targetInfos } = await cdp.send('Target.getTargets');
           return (targetInfos as { type: string; url: string }[]).filter((t) => t.type === 'iframe').map((t) => t.url);
@@ -650,6 +652,11 @@ async function loadInFirefox(binary: string, built: string, relay: string, pages
       await exerciseSettings(evaluate, openFirefox);
       const phone = await exercisePairing(evaluate, openFirefox, relay);
       await exercisePopupSite(evaluate, openFirefox, phone, pages);
+      const run = async (target: string, expression: string) => {
+        const reply = await bidi.send('script.evaluate', { expression, target: { context: target }, awaitPromise: true });
+        if (reply.type === 'exception') throw new Error(JSON.stringify(reply.exceptionDetails));
+        return reply.result?.type === 'string' ? (reply.result.value as string) : undefined;
+      };
       const tree = async () => {
         const { contexts } = await bidi.send('browsingContext.getTree', { root: context });
         const all: { context: string; url: string; children?: unknown[] }[] = [];
@@ -659,10 +666,12 @@ async function loadInFirefox(binary: string, built: string, relay: string, pages
       };
       const inFrame = async (part: string, expression: string) => {
         const frame = (await tree()).find((node) => node.url.includes(part));
-        if (!frame) return undefined;
-        const reply = await bidi.send('script.evaluate', { expression, target: { context: frame.context }, awaitPromise: true });
-        if (reply.type === 'exception') throw new Error(JSON.stringify(reply.exceptionDetails));
-        return reply.result?.type === 'string' ? (reply.result.value as string) : undefined;
+        return frame && run(frame.context, expression);
+      };
+      const inWindow = async (part: string, expression: string) => {
+        const { contexts } = await bidi.send('browsingContext.getTree', {});
+        const window = (contexts as { context: string; url: string }[]).find((node) => node.context !== context && node.url.includes(part));
+        return window && run(window.context, expression);
       };
       await exerciseFill(
         {
@@ -689,6 +698,7 @@ async function loadInFirefox(binary: string, built: string, relay: string, pages
             });
           },
           inFrame,
+          inWindow,
           frames: async () => (await tree()).map((node) => node.url),
         },
         phone,
@@ -975,6 +985,8 @@ interface FillDriver {
   click(x: number, y: number): Promise<void>;
   /** Runs an expression in a frame of the tab whose address contains `part`; undefined without one. */
   inFrame(part: string, expression: string): Promise<string | undefined>;
+  /** Runs an expression in another window whose address contains `part`; undefined without one. */
+  inWindow(part: string, expression: string): Promise<string | undefined>;
   /** The addresses of the tab's frames, to say what was there when something fails. */
   frames(): Promise<string[]>;
 }
@@ -1057,8 +1069,10 @@ async function exerciseSites(driver: FillDriver, serviceId: string): Promise<voi
  * says filling is on (the build has access to sites already). Focusing the page's code field shows the
  * CometOTP button, and the email field does not. The button opens the menu: on 127.0.0.1 nothing is
  * offered at first but every service is listed, a search narrows them to the service, and choosing
- * it, then confirming the site as its first, fills the field with its code and links it to the site.
- * Then six one-digit boxes get one digit each, from the service now offered first. Taking it off
+ * it opens a window that asks about the site, its first. Closing that window closes the menu and
+ * fills nothing; confirming there fills the field with the code and links the service to the site.
+ * Then six one-digit boxes get one digit each, from the service now offered first, without asking.
+ * Taking it off
  * the site moves it back among the rest; a field in a frame from the same host gets the button, and
  * one from another host does not; Escape closes the menu. The settings page then lists no site, and
  * copes with many (see exerciseSites). Last, where the browser lets the extension give access back
@@ -1109,6 +1123,27 @@ async function exerciseFill(driver: FillDriver, phone: PhoneVault, pages: Pages,
     }
   };
 
+  const choose = async (service: string) => {
+    chosenFrom = await menu('location.hash');
+    await menu(`(document.querySelector(${JSON.stringify(service)}).click(), 'chosen')`);
+  };
+  const confirmWindow = (expression: string) => driver.inWindow('fill/confirm.html', expression);
+  /** Waits for the window that asks about a fill on this site, and checks what it says. */
+  const asked = async (after: string, expected: (text: string) => boolean) => {
+    const text = await waitFor(
+      `the window that asks about the site, after ${after}`,
+      async () => (await confirmWindow("document.getElementById('question')?.hidden === false ? document.body.innerText : ''")) || undefined,
+    );
+    if (!text.includes('Fill a code into 127.0.0.1?') || !expected(text)) throw new Error(`The window asks ${JSON.stringify(text)}`);
+  };
+  /** Clicks a button in that window once it can be, and waits for the window to close. */
+  const answer = async (id: 'fill' | 'cancel') => {
+    await waitFor(`${id} to be clickable`, async () =>
+      (await confirmWindow(`(() => { const b = document.getElementById('${id}'); if (b.disabled) return ''; b.click(); return 'clicked'; })()`)) || undefined,
+    );
+    await waitFor('the window to close', async () => ((await confirmWindow('location.href')) === undefined ? true : undefined));
+  };
+
   await driver.visit(`${pages.origin}/fill.html`);
   await button("document.getElementById('otp')");
   await evaluate("(document.getElementById('email').focus(), 'focused')");
@@ -1126,12 +1161,20 @@ async function exerciseFill(driver: FillDriver, phone: PhoneVault, pages: Pages,
   );
   await menu(`(() => { const s = document.getElementById('search'); s.value = 'git'; s.dispatchEvent(new Event('input')); return 'searched'; })()`);
   await inMenu('the search to find the service', "String(document.querySelectorAll('#found .service').length)", (v) => v === '1');
+  // Its first fill on a site asks the person to check the address. Cancelling fills nothing.
+  await choose('#found .service');
+  await asked('a first fill', (text) => text.includes('has not been filled on any site yet'));
+  await answer('cancel');
+  await menuGone();
+  if ((await evaluate("document.getElementById('otp').value")) !== '') throw new Error('Cancelling filled the field');
+
+  await button("document.getElementById('otp')");
+  await openMenu("document.getElementById('otp')", false);
+  await inMenu('the menu to offer nothing still', "String(document.getElementById('none').hidden)", (v) => v === 'false');
+  await choose('#found .service');
+  await asked('a first fill', (text) => text.includes('has not been filled on any site yet'));
   let chosen = Date.now();
-  chosenFrom = await menu('location.hash');
-  await menu("(document.querySelector('#found .service').click(), 'chosen')");
-  // Its first fill on a site asks the person to check the address.
-  await inMenu('the menu to ask about the site', "String(document.getElementById('confirm').hidden)", (v) => v === 'false');
-  await menu("(document.getElementById('confirm-fill').click(), 'confirmed')");
+  await answer('fill');
   await menuGone();
   const filled = await evaluate("document.getElementById('otp').value");
   if (!(await codeSince(filled, service, chosen))) throw new Error(`The field holds "${filled}", not the service's code`);
@@ -1142,8 +1185,7 @@ async function exerciseFill(driver: FillDriver, phone: PhoneVault, pages: Pages,
   await openMenu("document.querySelector('#boxes input:last-child')", true);
   await inMenu('the menu to offer the linked service', "document.querySelector('#offered .issuer')?.textContent", (v) => v === 'GitHub');
   chosen = Date.now();
-  chosenFrom = await menu('location.hash');
-  await menu("(document.querySelector('#offered .service').click(), 'chosen')");
+  await choose('#offered .service');
   await menuGone();
   const digits = await evaluate("[...document.querySelectorAll('#boxes input')].map((i) => i.value).join('')");
   if (!(await codeSince(digits, service, chosen))) throw new Error(`The boxes hold "${digits}", not the service's code`);

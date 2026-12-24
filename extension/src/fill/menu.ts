@@ -1,12 +1,14 @@
 // The menu the CometOTP button in a code field opens: an extension page, in a frame the site
 // cannot look into. It offers the services linked to the site, then those whose issuer names it,
 // and lists the rest below, which the search narrows. It holds names only: the background computes
-// the code of the service chosen, links it to the site and sends the code to the field
+// the code of the service chosen, sends it to the field and links the service to the site
 // (src/fill/menus.ts). A service not linked to this site yet is filled here only once the person
-// confirms, as this site may be posing as the one it belongs to. A service offered here that does
-// not belong can be taken off the site, and stays among the rest.
+// confirms, as this site may be posing as the one it belongs to; that happens in a window of the
+// extension's own, as the site could hide or cover this menu. A service offered here that does not
+// belong can be taken off the site, and stays among the rest.
 import { badgeColor, initials, matches } from '../popup/format.js';
 import {
+  display,
   isClaimedMenu,
   isMenuList,
   type ClaimedMenu,
@@ -37,10 +39,6 @@ const search = element<HTMLInputElement>('search');
 const othersTitle = element('others-title');
 const found = element<HTMLUListElement>('found');
 const noMatch = element('no-match');
-const confirmPanel = element('confirm');
-const confirmText = element('confirm-text');
-const confirmFill = element<HTMLButtonElement>('confirm-fill');
-const confirmCancel = element<HTMLButtonElement>('confirm-cancel');
 
 const menu = location.hash.slice(1);
 
@@ -57,13 +55,8 @@ function tell(note: FillSize | FillClose): Promise<unknown> {
 
 function say(text: string): void {
   choose.hidden = true;
-  confirmPanel.hidden = true;
   message.hidden = false;
   message.textContent = text;
-}
-
-function display(service: MenuEntry): string {
-  return service.issuer && service.label ? `${service.issuer} (${service.label})` : service.issuer || service.label;
 }
 
 /** A service's row; with `remove`, a button that takes it off this site too. */
@@ -109,36 +102,15 @@ function row(service: MenuEntry, pick: (service: MenuEntry) => void, remove?: (s
 async function fill(service: MenuEntry): Promise<void> {
   const ask: FillChoose = { type: 'fill-choose', menu, service: service.id };
   // The field's frame closes this menu once it has the code.
-  const done = await chrome.runtime.sendMessage(ask).catch(() => false);
-  if (done !== true) say('The code could not be filled. Click the CometOTP button in the field again.');
+  const chosen = await chrome.runtime.sendMessage(ask).catch(() => 'failed');
+  if (chosen === 'asked') say('Check the site\u2019s address in the CometOTP window, and fill the code from there.');
+  else if (chosen !== 'filled') say('The code could not be filled. Click the CometOTP button in the field again.');
 }
 
 function offerServices(claimed: ClaimedMenu, first: MenuList): void {
   let list = first;
 
-  const pick = (service: MenuEntry) => {
-    if (service.here) {
-      void fill(service);
-      return;
-    }
-    choose.hidden = true;
-    confirmPanel.hidden = false;
-    // The first fill on a site links the service to it, and a name that matches proves nothing:
-    // anyone can register github.top. So the person checks the address before it is linked.
-    confirmText.textContent = service.elsewhere.length
-      ? `${display(service)} was filled on ${service.elsewhere.join(', ')} before, not on ${claimed.host}. ` +
-        'A site can pose as another to get its code. Fill it here only if you trust this site.'
-      : `${display(service)} has not been filled on any site yet. Check that ${claimed.host} is its real ` +
-        'address: a site can pose as another to get its code. From then on it is offered here first.';
-    confirmFill.textContent = service.elsewhere.length ? 'Fill anyway' : `Fill on ${claimed.host}`;
-    confirmCancel.onclick = () => {
-      confirmPanel.hidden = true;
-      choose.hidden = false;
-      search.focus();
-    };
-    confirmFill.onclick = () => void fill(service);
-    confirmCancel.focus();
-  };
+  const pick = (service: MenuEntry) => void fill(service);
 
   // A wrong fill links a service to a site it does not belong to, and a name can match a site it
   // has nothing to do with: either way the person takes it off here, and it joins the rest.

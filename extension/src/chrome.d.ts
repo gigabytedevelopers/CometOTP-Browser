@@ -141,6 +141,25 @@ declare namespace chrome.tabs {
   function sendMessage(tabId: number, message: unknown, options: { frameId: number }): Promise<unknown>;
 }
 
+declare namespace chrome.windows {
+  interface Window {
+    id?: number;
+  }
+
+  /** Opens a window; no permission is needed for this. A "popup" has no tabs or toolbars. */
+  function create(properties: { url: string; type: 'popup'; focused: boolean; width: number; height: number }): Promise<Window>;
+
+  /** The window of the page asking. */
+  function getCurrent(): Promise<Window>;
+
+  function remove(windowId: number): Promise<void>;
+
+  /** When a window has closed. */
+  const onRemoved: {
+    addListener(callback: (windowId: number) => void): void;
+  };
+}
+
 declare namespace chrome.permissions {
   interface Permissions {
     origins?: string[];

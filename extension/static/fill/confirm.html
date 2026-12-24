@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CometOTP</title>
+    <link rel="stylesheet" href="../popup/popup.css">
+    <link rel="stylesheet" href="confirm.css">
+    <script type="module" src="confirm.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <span class="mark" aria-hidden="true"></span>
+      </header>
+      <div id="question" hidden>
+        <h1>Fill a code into <span id="site"></span>?</h1>
+        <p id="text"></p>
+        <div class="actions">
+          <button id="fill" type="button" disabled>Fill</button>
+          <button id="cancel" class="secondary" type="button">Cancel</button>
+        </div>
+      </div>
+      <p id="error" class="error" role="alert"></p>
+    </main>
+  </body>
+</html>
