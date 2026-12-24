@@ -4,19 +4,25 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>CometOTP passkey</title>
-    <link rel="stylesheet" href="../popup/popup.css">
+    <link rel="stylesheet" href="../ui/ui.css">
+    <link rel="stylesheet" href="../ui/page.css">
     <script type="module" src="passkey.js"></script>
   </head>
   <body>
-    <main>
-      <header>
-        <span class="mark" aria-hidden="true"></span>
-      </header>
-      <h1>Unlock CometOTP</h1>
-      <p class="lead">Use your passkey to unlock CometOTP.</p>
-      <button id="go" type="button">Continue with passkey</button>
-      <p id="error" class="error" role="alert"></p>
-      <p id="done" class="lead" hidden>Done. You can close this tab.</p>
+    <header class="app-bar">
+      <span class="logo" role="img" aria-label="CometOTP"></span>
+    </header>
+    <main class="step">
+      <section>
+        <span class="icon icon-fingerprint hero"></span>
+        <h1>Unlock CometOTP</h1>
+        <p class="lead">Use your passkey to unlock CometOTP.</p>
+        <div class="actions">
+          <button id="go" class="button" type="button">Continue with passkey</button>
+          <p id="error" class="error" role="alert"></p>
+          <p id="done" class="lead" hidden>Done. You can close this tab.</p>
+        </div>
+      </section>
     </main>
   </body>
 </html>
