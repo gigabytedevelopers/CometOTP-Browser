@@ -3,8 +3,8 @@
 // - the manifest is the one tools/manifest.ts makes, asks for no permission outside
 //   ALLOWED_PERMISSIONS, for access to sites only as OPTIONAL_HOSTS, exposes to pages only
 //   WEB_ACCESSIBLE, and keeps the strict content security policy;
-// - every file the manifest names exists, and nothing else is shipped but code, pages, images and
-//   the licences of copied packages;
+// - every file the manifest names exists, and nothing else is shipped but code, pages, images,
+//   fonts and the licences of what was copied;
 // - pages run no inline script or handler and load nothing from elsewhere;
 // - scripts use no eval, string timers, document.write or HTML injection, and import only files
 //   that are in the package; the content script's modules import only modules pages may load.
@@ -25,7 +25,7 @@ import {
 } from './manifest.js';
 import { listFiles, targetDir, version } from './package.js';
 
-const SHIPPED = /\.(js|html|css|png|svg|json|wasm)$|^lib\/[^/]+\/LICENSE$/;
+const SHIPPED = /\.(js|html|css|png|svg|ttf|json|wasm)$|^(?:lib\/[^/]+|fonts)\/LICENSE$/;
 
 const SCRIPT_RULES: [RegExp, string][] = [
   [/\beval\s*\(/, 'calls eval'],
