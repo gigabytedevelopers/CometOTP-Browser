@@ -1,22 +1,25 @@
-/* The window that confirms a fill: the popup's styles, in a window of its own. */
-
+/* The window that confirms a fill: the logo across the top, and the question below it. */
 main {
-  width: auto;
   max-width: 400px;
   margin: 0 auto;
+  padding: 8px 24px 24px;
+  text-align: center;
 }
 
 h1,
 #text,
-.actions button {
+.actions .button {
   /* An address may be long, and must show whole. */
   overflow-wrap: anywhere;
 }
 
 h1 {
-  margin: 12px 0 8px;
+  margin-bottom: 12px;
+  font-size: 20px;
 }
 
 .actions {
-  margin-top: 12px;
+  display: grid;
+  gap: 8px;
+  margin-top: 20px;
 }
