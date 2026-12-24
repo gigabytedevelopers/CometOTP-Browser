@@ -40,7 +40,6 @@ const EXPECTED = [
   'icons/icon-32.png',
   'icons/icon-48.png',
   'icons/logo.svg',
-  'icons/mark.svg',
   ...drawings('services'),
   ...drawings('ui'),
   'lib/hash-wasm/LICENSE',
