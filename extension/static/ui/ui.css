@@ -1,0 +1,626 @@
+/* The look of CometOTP's app, shared by the extension's pages: its colours in light and dark, its
+   font, its logo and icons, and its buttons, fields, switches and cards. Each page's own stylesheet
+   holds only its layout. Values are the app's (res/values/colors.xml, dimens.xml and
+   styles_components.xml), except where its small text would be hard to read on a computer. */
+
+@font-face {
+  font-family: Inter;
+  src: url(../fonts/inter-regular.ttf);
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: Inter;
+  src: url(../fonts/inter-bold.ttf);
+  font-weight: 700;
+}
+
+:root {
+  color-scheme: light dark;
+  --primary: #29339b;
+  --on-primary: #ffffff;
+  /* The brand's colour for text and icons, which the dark theme needs lighter. */
+  --accent: #29339b;
+  --container: #e8eaf7;
+  --on-container: #1a1f87;
+  --background: #f5f6fa;
+  --surface: #ffffff;
+  --surface-variant: #f1f2f6;
+  --text: #1b1c20;
+  --muted: #6b6e7b;
+  --outline: #e0e0e0;
+  --outline-variant: #eeeeee;
+  --field-outline: #bdbdbd;
+  /* Behind a service's icon, which may be black. */
+  --plate: #f1f2f6;
+  --bar: #ffffff;
+  --bar-line: transparent;
+  --bar-shadow: rgba(0, 0, 0, 0.16);
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.16), 0 0 1px rgba(0, 0, 0, 0.12);
+  --raised-shadow: 0 3px 8px rgba(0, 0, 0, 0.24);
+  /* Codes about to change, and their countdown. */
+  --ending: #f0402b;
+  --error: #c9301d;
+  --danger: #d4321f;
+  --fair: #ffc72c;
+  --good: #22c55e;
+  --good-text: #157f3b;
+  --radius: 8px;
+  --radius-card: 12px;
+  --radius-large: 16px;
+  /* What a field lies on, which shows through the gap its label makes in the outline. */
+  --under: var(--background);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --primary: #404fbd;
+    --accent: #a0a7de;
+    --container: #29339b;
+    --on-container: #e8eaf7;
+    --background: #121316;
+    --surface: #1e1f24;
+    --surface-variant: #2a2b31;
+    --text: #f3f4f8;
+    --muted: #b4b7c3;
+    --outline: #616161;
+    --outline-variant: #424242;
+    --field-outline: #616161;
+    --plate: #e0e0e0;
+    --bar: #1c1c1c;
+    --bar-line: #383940;
+    --bar-shadow: transparent;
+    --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+    --raised-shadow: 0 3px 10px rgba(0, 0, 0, 0.6);
+    --error: #ff8a7a;
+    --good-text: #4ade80;
+  }
+}
+
+/* Author display rules (forms are flex) would otherwise beat the hidden attribute. */
+[hidden] {
+  display: none !important;
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font: 14px/1.45 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 24px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+h3 {
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+/* The app's horizontal logo, in the theme's text colour. */
+.logo {
+  display: block;
+  flex: none;
+  width: 140px;
+  height: 22.26px;
+  background: var(--text);
+  mask: url(../icons/logo.svg) center / contain no-repeat;
+}
+
+/* The app's icons, each in the colour of the text around it. */
+.icon {
+  display: block;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+.icon-back { --icon: url(../icons/ui/back.svg); }
+.icon-check { --icon: url(../icons/ui/check.svg); }
+.icon-chevron-down { --icon: url(../icons/ui/chevron-down.svg); }
+.icon-close { --icon: url(../icons/ui/close.svg); }
+.icon-code { --icon: url(../icons/ui/code.svg); }
+.icon-computer { --icon: url(../icons/ui/computer.svg); }
+.icon-copy { --icon: url(../icons/ui/copy.svg); }
+.icon-empty { --icon: url(../icons/ui/empty.svg); }
+.icon-eye { --icon: url(../icons/ui/eye.svg); }
+.icon-eye-off { --icon: url(../icons/ui/eye-off.svg); }
+.icon-fingerprint { --icon: url(../icons/ui/fingerprint.svg); }
+.icon-info { --icon: url(../icons/ui/info.svg); }
+.icon-lock { --icon: url(../icons/ui/lock.svg); }
+.icon-no-results { --icon: url(../icons/ui/no-results.svg); }
+.icon-search { --icon: url(../icons/ui/search.svg); }
+.icon-settings { --icon: url(../icons/ui/settings.svg); }
+.icon-update { --icon: url(../icons/ui/update.svg); }
+.icon-warning { --icon: url(../icons/ui/warning.svg); }
+
+/* The large icon over a page's one message, as over the app's pairing steps. */
+.hero {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 16px;
+  color: var(--accent);
+}
+
+/* The bar across the top, with the logo in its middle. */
+.app-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 60px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* Buttons, as wide as what holds them unless a page says otherwise. */
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 8px 24px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  transition: background-color 0.15s;
+}
+
+.button:hover:enabled {
+  background: color-mix(in srgb, var(--primary), #ffffff 12%);
+}
+
+.button.tonal {
+  background: var(--container);
+  color: var(--on-container);
+}
+
+.button.tonal:hover:enabled {
+  background: color-mix(in srgb, var(--container), var(--on-container) 10%);
+}
+
+.button.danger {
+  background: var(--danger);
+  color: #ffffff;
+}
+
+.button.danger:hover:enabled {
+  background: color-mix(in srgb, var(--danger), #000000 12%);
+}
+
+.button.text {
+  background: none;
+  color: var(--accent);
+}
+
+.button.text:hover:enabled {
+  background: color-mix(in srgb, transparent, var(--accent) 10%);
+}
+
+/* A round button that is only an icon. */
+.icon-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text);
+  transition: background-color 0.15s;
+}
+
+.icon-button:hover:enabled {
+  background: color-mix(in srgb, transparent, var(--text) 8%);
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* A field with an outline, its label inside it until it has focus or text, then in a gap in the
+   outline. The input comes before its label, with a placeholder of a space when it has no other. */
+.field {
+  position: relative;
+  display: block;
+}
+
+.field input,
+.field select {
+  display: block;
+  width: 100%;
+  height: 52px;
+  margin: 0;
+  padding: 0 16px;
+  border: 1px solid var(--field-outline);
+  border-radius: var(--radius);
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+}
+
+.field input:hover,
+.field select:hover {
+  border-color: var(--muted);
+}
+
+.field input:focus,
+.field select:focus {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.field input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.field label {
+  position: absolute;
+  top: 26px;
+  left: 12px;
+  max-width: calc(100% - 24px);
+  padding: 0 4px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateY(-50%);
+  transform-origin: left center;
+  transition: top 0.12s, font-size 0.12s, color 0.12s;
+}
+
+.field input:focus + label,
+.field input:not(:placeholder-shown) + label,
+.field input:autofill + label,
+.field select + label,
+.field.floated label {
+  top: 0;
+  background: var(--under);
+  font-size: 12px;
+}
+
+.field input:focus + label,
+.field select:focus + label {
+  color: var(--accent);
+}
+
+/* A password's button to show it (src/ui/password.ts). */
+.field:has(.eye) input {
+  padding-right: 52px;
+}
+
+.field:has(.eye) label {
+  max-width: calc(100% - 60px);
+}
+
+.field .eye {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  color: var(--muted);
+}
+
+/* A list to choose from, with the app's chevron in place of the browser's. */
+.field select {
+  padding-right: 48px;
+  appearance: none;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.field select option {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.field .icon-chevron-down {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  pointer-events: none;
+}
+
+/* A search field: filled and round. */
+.search {
+  position: relative;
+  display: block;
+}
+
+.search input {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  padding: 0 18px 0 46px;
+  border: 1px solid transparent;
+  border-radius: 22px;
+  background: var(--surface-variant);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+}
+
+.search input:focus {
+  border-color: var(--accent);
+  outline: 0;
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.search input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.search .icon {
+  position: absolute;
+  top: 11px;
+  left: 15px;
+  width: 22px;
+  height: 22px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+/* The browser's own button to clear it, as the app's. */
+.search input::-webkit-search-cancel-button {
+  width: 20px;
+  height: 20px;
+  margin: 0 0 0 8px;
+  appearance: none;
+  background: var(--muted);
+  mask: url(../icons/ui/close.svg) center / contain no-repeat;
+  cursor: pointer;
+}
+
+/* A setting that is on or off, with its words beside a switch: a checkbox drawn as one. */
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  cursor: pointer;
+}
+
+.switch-row input {
+  flex: none;
+  width: 48px;
+  height: 28px;
+  margin: 0;
+  border: 2px solid var(--muted);
+  border-radius: 14px;
+  appearance: none;
+  background: var(--surface-variant) radial-gradient(circle closest-side, var(--muted) 92%, transparent) no-repeat 5px center / 14px 14px;
+  cursor: pointer;
+  transition: background-position 0.15s, background-color 0.15s, border-color 0.15s;
+}
+
+.switch-row input:checked {
+  border-color: var(--primary);
+  background: var(--primary) radial-gradient(circle closest-side, var(--on-primary) 92%, transparent) no-repeat 23px center / 18px 18px;
+}
+
+/* How strong a new password is. */
+.meter {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--outline);
+  overflow: hidden;
+}
+
+.meter-bar {
+  width: 0;
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.15s;
+}
+
+.meter[data-score="0"] .meter-bar { width: 8%; background: var(--ending); }
+.meter[data-score="1"] .meter-bar { width: 25%; background: var(--ending); }
+.meter[data-score="2"] .meter-bar { width: 50%; background: var(--fair); }
+.meter[data-score="3"] .meter-bar { width: 75%; background: var(--good); }
+.meter[data-score="4"] .meter-bar { width: 100%; background: var(--good); }
+
+.lead {
+  color: var(--muted);
+  text-wrap: balance;
+}
+
+.lead strong {
+  color: var(--text);
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.error {
+  color: var(--error);
+  font-size: 13px;
+}
+
+.error:empty,
+.hint:empty {
+  display: none;
+}
+
+.center {
+  text-align: center;
+}
+
+/* Something to know, with its icon; a warning's is yellow. */
+.notice {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-card);
+  background: var(--container);
+  color: var(--text);
+  font-size: 13px;
+}
+
+.notice::before {
+  content: "";
+  flex: none;
+  width: 20px;
+  height: 20px;
+  background: var(--on-container);
+  mask: url(../icons/ui/info.svg) center / contain no-repeat;
+}
+
+.notice.warning {
+  background: color-mix(in srgb, var(--surface), var(--fair) 22%);
+}
+
+.notice.warning::before {
+  background: var(--text);
+  mask-image: url(../icons/ui/warning.svg);
+}
+
+@media (prefers-color-scheme: dark) {
+  .notice {
+    background: color-mix(in srgb, var(--surface), var(--container) 45%);
+  }
+
+  .notice.warning {
+    background: color-mix(in srgb, var(--surface), var(--fair) 16%);
+  }
+
+  .notice.warning::before {
+    background: var(--fair);
+  }
+}
+
+/* The square before a service's name (src/ui/tile.ts): its icon, or a letter on a colour. */
+.tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--plate);
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.tile img {
+  display: block;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.issuer,
+.label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition: none !important;
+  }
+}
+
+/* With the person's own colours forced on, backgrounds go, so what is drawn with them is given a
+   colour of theirs, and buttons and cards an edge. */
+@media (forced-colors: active) {
+  .logo,
+  .icon,
+  .notice::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  button .icon {
+    background: ButtonText;
+  }
+
+  .button,
+  .notice {
+    border: 1px solid;
+  }
+
+  .switch-row input {
+    appearance: auto;
+  }
+
+  .meter,
+  .tile {
+    forced-color-adjust: none;
+  }
+}

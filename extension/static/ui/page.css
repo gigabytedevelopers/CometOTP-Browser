@@ -1,0 +1,40 @@
+/* The extension's pages that open in a tab: the logo across the top, and one column below it. */
+body {
+  min-height: 100vh;
+}
+
+.app-bar {
+  height: 72px;
+}
+
+/* A page that says or asks one thing at a time, as the app's pairing does. */
+.step {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 32px 24px 48px;
+  text-align: center;
+}
+
+.step > section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.step .error {
+  text-align: left;
+}
+
+.step .hero {
+  margin-bottom: 8px;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-top: 12px;
+}

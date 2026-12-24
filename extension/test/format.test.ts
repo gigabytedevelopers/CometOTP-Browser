@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { siteHost } from '../src/fill/sites.js';
-import { badgeColor, forSite, groupCode, initials, matches, skewText, updatedText } from '../src/popup/format.js';
+import { badgeColor, forSite, groupCode, iconPath, initials, matches, skewText, updatedText } from '../src/popup/format.js';
 
 describe('popup formatting', () => {
   it('groups codes as CometOTP does, and leaves Steam codes whole', () => {
@@ -25,18 +25,31 @@ describe('popup formatting', () => {
     assert.equal(updatedText(seconds + 60, now), 'Updated just now');
   });
 
-  it('makes initials from the person’s choice, or the issuer, or the label', () => {
-    assert.equal(initials({ initials: 'Zq', issuer: 'GitHub', label: '' }), 'Zq');
-    assert.equal(initials({ issuer: 'GitHub', label: 'alice' }), 'GI');
-    assert.equal(initials({ issuer: 'Microsoft Azure', label: '' }), 'MA');
-    assert.equal(initials({ issuer: '', label: 'bob@example.com' }), 'BE');
+  it('makes the letter tile CometOTP does: the person’s initials, or the first letter or digit', () => {
+    assert.equal(initials({ initials: 'Zq', issuer: 'GitHub', label: '' }), 'ZQ');
+    assert.equal(initials({ issuer: 'Microsoft Azure', label: 'alice' }), 'M');
+    assert.equal(initials({ issuer: '', label: 'bob@example.com' }), 'B');
+    assert.equal(initials({ issuer: 'école', label: '' }), 'É');
+    assert.equal(initials({ issuer: '1Password', label: '' }), '1');
+    assert.equal(initials({ issuer: '*secret*', label: '' }), '?');
     assert.equal(initials({ issuer: '', label: '' }), '?');
   });
 
-  it('keeps the person’s badge colour, and otherwise picks the same one for the same service', () => {
-    assert.equal(badgeColor({ badge: '#123456', id: 'x' }), '#123456');
-    assert.equal(badgeColor({ id: 'AAAAAAAAAAAAAAAA' }), badgeColor({ id: 'AAAAAAAAAAAAAAAA' }));
-    assert.match(badgeColor({ id: 'BBBBBBBBBBBBBBBB' }), /^#[0-9a-f]{6}$/);
+  it('keeps the person’s badge colour, and otherwise picks the one CometOTP does', () => {
+    assert.equal(badgeColor({ badge: '#123456', issuer: 'x', label: '' }), '#123456');
+    // In Java, "GitHub".hashCode() is 2133168099, "bob" 97717 and "Northwind" -1847194003.
+    assert.equal(badgeColor({ issuer: 'GitHub', label: 'bob' }), '#e4c62e');
+    assert.equal(badgeColor({ issuer: '', label: 'bob' }), '#59a2be');
+    assert.equal(badgeColor({ issuer: 'Northwind', label: '' }), '#e4c62e');
+    assert.equal(badgeColor({ issuer: '', label: '' }), '#f16364');
+  });
+
+  it('finds the icon the phone names, and takes nothing else for one', () => {
+    assert.equal(iconPath('Github'), '../icons/services/Github.svg');
+    assert.equal(iconPath(undefined), null);
+    assert.equal(iconPath(''), null);
+    assert.equal(iconPath('../ui/lock'), null);
+    assert.equal(iconPath('https://example.com/x'), null);
   });
 
   it('searches the issuer, label and tags, ignoring case and accents', () => {

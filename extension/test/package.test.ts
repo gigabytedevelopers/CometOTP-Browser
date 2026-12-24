@@ -84,6 +84,11 @@ const EXPECTED = [
   'sync/store.js',
   'sync/sync.js',
   'sync/vault.js',
+  'ui/page.css',
+  'ui/password.js',
+  'ui/ring.js',
+  'ui/tile.js',
+  'ui/ui.css',
   'usage/measurement.js',
   'usage/usage.js',
 ];

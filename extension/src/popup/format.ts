@@ -25,22 +25,31 @@ export function updatedText(updatedSeconds: number, nowMs: number): string {
   return 'Updated just now';
 }
 
-/** The person's own initials, or the first letters of the issuer's (or else the label's) words. */
+/**
+ * What a service without an icon shows, as in CometOTP: the person's own initials, or the first
+ * character of the issuer (or else the label), when it is a letter or a digit.
+ */
 export function initials(service: Pick<Service, 'initials' | 'issuer' | 'label'>): string {
-  if (service.initials) return service.initials;
-  const words = (service.issuer || service.label).split(/[\s._@-]+/).filter(Boolean);
-  const letters = words.length > 1 ? words[0]![0]! + words[1]![0]! : (words[0] ?? '?').slice(0, 2);
-  return [...letters].slice(0, 2).join('').toUpperCase() || '?';
+  if (service.initials) return service.initials.toUpperCase();
+  const first = [...(service.issuer || service.label).trim()][0] ?? '';
+  return /[\p{L}\p{N}]/u.test(first) ? first.toUpperCase() : '?';
 }
 
-const BADGES = ['#3949ab', '#00897b', '#6d4c41', '#8e24aa', '#c62828', '#2e7d32', '#ef6c00', '#00838f', '#5e35b1', '#ad1457'];
+/** The colours CometOTP picks from for a service whose colour the person did not choose. */
+const BADGES = ['#f16364', '#f58559', '#f9a43e', '#e4c62e', '#67bf74', '#59a2be', '#2093cd', '#ad62a7'];
 
-/** The person's badge colour, or one picked from the service id, the same each time. */
-export function badgeColor(service: Pick<Service, 'badge' | 'id'>): string {
+/** The person's badge colour, or the one CometOTP picks for the same name (Java's String.hashCode). */
+export function badgeColor(service: Pick<Service, 'badge' | 'issuer' | 'label'>): string {
   if (service.badge) return service.badge;
+  const name = service.issuer || service.label;
   let hash = 0;
-  for (const char of service.id) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  return BADGES[hash % BADGES.length]!;
+  for (let i = 0; i < name.length; i++) hash = (Math.imul(hash, 31) + name.charCodeAt(i)) | 0;
+  return BADGES[Math.abs(hash) % BADGES.length]!;
+}
+
+/** Where the icon the phone names is, from any of the pages, or null when it names none. */
+export function iconPath(icon: string | undefined): string | null {
+  return icon && /^\w+$/.test(icon) ? `../icons/services/${icon}.svg` : null;
 }
 
 /** Whether a search matches the issuer, label or a tag, ignoring case and accents. */
