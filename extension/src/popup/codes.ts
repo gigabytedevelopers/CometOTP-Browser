@@ -1,6 +1,8 @@
-// The codes, in the popup: one row per service, in the phone's order, with its current code and
-// how long it has left, recomputed as each period turns. Clicking a row copies its code. Rows are
-// built with DOM calls, never from HTML, as names come from the vault.
+// The codes, in the popup: one card per service, in the phone's order, with its current code,
+// recomputed as each period turns. As in CometOTP, the ring in the top bar counts down the 30
+// seconds most codes last, a code with another period has a ring of its own, and both turn red
+// just before the codes change. Clicking a card copies its code. Cards are built with DOM calls,
+// never from HTML, as names come from the vault.
 //
 // The services for the site of the tab in front come first, as in the fill menu: those filled on
 // it, then those whose issuer names it. A name proves nothing about a site, as "GitHub" names
@@ -14,7 +16,9 @@ import { siteHost, type Links } from '../fill/sites.js';
 import { localKey } from '../lock/lock.js';
 import { MAX_SKEW_MS, services, syncStatus, type SyncWarning } from '../sync/sync.js';
 import { report } from '../usage/usage.js';
-import { badgeColor, forSite, groupCode, initials, matches, skewText, updatedText } from './format.js';
+import { ring, type Ring } from '../ui/ring.js';
+import { tile } from '../ui/tile.js';
+import { forSite, groupCode, matches, skewText, updatedText } from './format.js';
 
 function element<T extends HTMLElement>(id: string): T {
   const found = document.getElementById(id);
@@ -28,8 +32,14 @@ const siteLinked = element<HTMLUListElement>('site-linked');
 const siteNote = element('site-note');
 const siteNamed = element<HTMLUListElement>('site-named');
 const othersTitle = element('others-title');
+const logo = element('logo');
+const searchBar = element('search-bar');
 const search = element<HTMLInputElement>('search');
+const searchOpen = element<HTMLButtonElement>('search-open');
 const empty = element('codes-empty');
+const emptyPicture = element('empty-picture');
+const emptyTitle = element('empty-title');
+const emptyText = element('empty-text');
 const updated = element('updated');
 const clockWarning = element('clock-warning');
 const syncWarning = element('sync-warning');
@@ -44,13 +54,22 @@ const WARNINGS: Record<SyncWarning, string> = {
   unreachable: 'The relay could not be reached. These codes are from the last copy downloaded.',
 };
 
+/** The period of the ring in the top bar, and how many seconds before its end a code turns red. */
+const SHARED_PERIOD = 30;
+const ENDING = 8;
+const sharedRing = ring(32, 2.5);
+element('countdown').append(sharedRing.element);
+sharedRing.element.hidden = true;
+
 /** A row and the code it shows, for the period it was computed for. */
 interface Row {
   service: Service;
   item: HTMLLIElement;
   button: HTMLButtonElement;
   code: HTMLElement;
-  bar: HTMLElement;
+  copyIcon: HTMLElement;
+  /** Its own countdown, when its period is not the one the top bar counts. */
+  ring: Ring | null;
   counter: number | null;
   value: string;
 }
@@ -101,57 +120,60 @@ function row(service: Service): Row {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'service';
-  const badge = document.createElement('span');
-  badge.className = 'badge';
-  badge.textContent = initials(service);
-  badge.style.background = badgeColor(service);
-  badge.setAttribute('aria-hidden', 'true');
   const names = document.createElement('span');
   names.className = 'names';
   const issuer = document.createElement('span');
   issuer.className = 'issuer';
   issuer.textContent = service.issuer || service.label;
-  names.append(issuer);
+  const code = document.createElement('span');
+  code.className = 'code';
+  names.append(issuer, code);
   if (service.issuer && service.label) {
     const label = document.createElement('span');
     label.className = 'label';
     label.textContent = service.label;
     names.append(label);
   }
-  const box = document.createElement('span');
-  box.className = 'code-box';
-  const code = document.createElement('span');
-  code.className = 'code';
-  const timerTrack = document.createElement('span');
-  timerTrack.className = 'timer';
-  timerTrack.setAttribute('aria-hidden', 'true');
-  const bar = document.createElement('span');
-  bar.className = 'timer-bar';
-  timerTrack.append(bar);
-  box.append(code, timerTrack);
-  button.append(badge, names, box);
+  const trailing = document.createElement('span');
+  trailing.className = 'trailing';
+  trailing.setAttribute('aria-hidden', 'true');
+  const own = service.period === SHARED_PERIOD ? null : ring(28, 2.5);
+  if (own) trailing.append(own.element);
+  const copyIcon = document.createElement('span');
+  copyIcon.className = 'icon icon-copy';
+  trailing.append(copyIcon);
+  button.append(tile(service), names, trailing);
   item.append(button);
-  const entry: Row = { service, item, button, code, bar, counter: null, value: '' };
+  const entry: Row = { service, item, button, code, copyIcon, ring: own, counter: null, value: '' };
   button.addEventListener('click', () => void copy(entry));
   return entry;
 }
+
+let toastTimer: ReturnType<typeof setTimeout> | undefined;
 
 async function copy(entry: Row): Promise<void> {
   if (!entry.value) return;
   await navigator.clipboard.writeText(entry.value);
   report('code_copied');
   entry.button.classList.add('copied');
-  entry.code.textContent = 'Copied';
-  copied.textContent = `${entry.service.issuer || entry.service.label} code copied`;
+  entry.copyIcon.className = 'icon icon-check';
+  copied.textContent = 'Copied to clipboard';
+  copied.classList.add('shown');
   setTimeout(() => {
     entry.button.classList.remove('copied');
-    entry.code.textContent = groupCode(entry.value, entry.service.type);
-  }, 1200);
+    entry.copyIcon.className = 'icon icon-copy';
+  }, 1600);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => copied.classList.remove('shown'), 1600);
 }
 
 /** Recomputes codes whose period has turned, and moves every countdown. */
 async function tick(): Promise<void> {
   const now = Date.now() / 1000;
+  const shared = secondsLeft(SHARED_PERIOD, now);
+  sharedRing.element.hidden = !rows.some((entry) => !entry.ring);
+  sharedRing.element.classList.toggle('ending', shared <= ENDING);
+  sharedRing.show(shared, SHARED_PERIOD, now);
   await Promise.all(
     rows.map(async (entry) => {
       const { service } = entry;
@@ -159,12 +181,12 @@ async function tick(): Promise<void> {
       if (counter !== entry.counter) {
         entry.counter = counter;
         entry.value = await generateCode(service, now);
-        if (!entry.button.classList.contains('copied')) entry.code.textContent = groupCode(entry.value, service.type);
+        entry.code.textContent = groupCode(entry.value, service.type);
         entry.button.setAttribute('aria-label', `${service.issuer || service.label}${service.issuer && service.label ? ` (${service.label})` : ''}: ${entry.value.split('').join(' ')}. Copy`);
       }
       const left = secondsLeft(service.period, now);
-      entry.bar.style.width = `${(left / service.period) * 100}%`;
-      entry.button.classList.toggle('ending', left <= 5);
+      entry.ring?.show(left, service.period, now);
+      entry.button.classList.toggle('ending', left <= ENDING);
     }),
   );
 }
@@ -186,10 +208,50 @@ function filter(): void {
   othersTitle.hidden = siteTitle.hidden || !showsAny(list);
   list.setAttribute('aria-label', siteTitle.hidden ? 'Your services' : 'Other services');
   empty.hidden = !(rows.length && !shown);
-  if (rows.length && !shown) empty.textContent = 'No service matches your search.';
+  if (!empty.hidden) showEmpty('no-results', 'No services found', 'Try searching again.');
 }
 
+/** What the page says in place of cards, under one of the app's pictures. */
+function showEmpty(picture: 'empty' | 'no-results', title: string, text: string): void {
+  empty.hidden = false;
+  emptyPicture.className = `icon icon-${picture}`;
+  emptyTitle.textContent = title;
+  emptyText.textContent = text;
+}
+
+// The search takes the logo's place, from its button in the bottom bar or by typing.
+function openSearch(): void {
+  logo.hidden = true;
+  searchBar.hidden = false;
+  search.focus();
+}
+
+/** Closes the search and shows every service again. */
+function closeSearch(): void {
+  searchBar.hidden = true;
+  logo.hidden = false;
+  if (!search.value) return;
+  search.value = '';
+  filter();
+}
+
+searchOpen.addEventListener('click', openSearch);
+element('search-close').addEventListener('click', () => {
+  closeSearch();
+  searchOpen.focus();
+});
 search.addEventListener('input', filter);
+document.addEventListener('keydown', (event) => {
+  if (!rows.length) return;
+  if (event.key === 'Escape' && !searchBar.hidden) {
+    // Otherwise the browser closes the popup.
+    event.preventDefault();
+    closeSearch();
+    searchOpen.focus();
+  } else if (searchBar.hidden && event.key.length === 1 && event.key !== ' ' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    openSearch();
+  }
+});
 
 /** Forgets the rows and stops the countdown, once the pairing is gone. */
 export function clearCodes(): void {
@@ -200,7 +262,10 @@ export function clearCodes(): void {
   siteLinked.replaceChildren();
   siteNamed.replaceChildren();
   siteTitle.hidden = siteNote.hidden = othersTitle.hidden = true;
-  search.value = '';
+  sharedRing.element.hidden = true;
+  clearTimeout(toastTimer);
+  copied.classList.remove('shown');
+  closeSearch();
   delete document.body.dataset.codes;
 }
 
@@ -216,15 +281,13 @@ export async function renderCodes(): Promise<void> {
     place(site);
   }
   if (!data) {
-    empty.hidden = false;
-    empty.textContent = "Waiting for your phone's services…";
+    showEmpty('empty', "Waiting for your phone's services…", 'They appear here once CometOTP on your phone sends them.');
     updated.textContent = '';
   } else {
-    empty.hidden = data.payload.services.length > 0;
-    empty.textContent = 'No services yet. In CometOTP, turn on Browser extension for the services you want here.';
     const skipped = data.skipped ? ` · ${data.skipped} could not be shown` : '';
     updated.textContent = `${updatedText(data.payload.updated, Date.now())} from ${data.payload.phone}${skipped}`;
     filter();
+    if (!data.payload.services.length) showEmpty('empty', 'No services yet', 'In CometOTP on your phone, turn on Browser extension for the services you want here.');
   }
 
   const skew = status.skew;
