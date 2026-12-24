@@ -3,9 +3,10 @@
 // then computes the code, sends it to the field's frame and links the service to the site.
 //
 // The menu is drawn in the page, which could hide or cover it and have the person choose without
-// knowing. So a service goes in at once only where it was filled before. Otherwise the background
-// opens a window of the extension's own, which no page can draw over, and fills the code once the
-// person confirms there (src/fill/confirm.ts).
+// knowing. So a service goes in at once only where it was filled before, from a menu that was in
+// plain view (src/fill/sight.ts). Otherwise the background opens a window of the extension's own,
+// which no page can draw over, and fills the code once the person confirms there
+// (src/fill/confirm.ts).
 //
 // The menu page can also take a service off what its site is offered, which only changes links.
 // It also passes on the menu's size and its closing: Firefox does not deliver messages from the
@@ -206,16 +207,16 @@ async function askFirst(name: string, service: string): Promise<boolean> {
 }
 
 /**
- * Fills the chosen service's code into the menu's field if it was filled on this site before;
- * otherwise asks the person first, in a window.
+ * Fills the chosen service's code into the menu's field if it was filled on this site before and
+ * the menu was `seen`; otherwise asks the person first, in a window.
  */
-export async function chooseService(name: string, id: string, sender: chrome.runtime.MessageSender): Promise<FillChosen> {
+export async function chooseService(name: string, id: string, seen: boolean, sender: chrome.runtime.MessageSender): Promise<FillChosen> {
   const menu = await claimed(name, sender);
   const key = await localKey();
   const service = (await services())?.payload.services.find((s) => s.id === id);
   if (!menu || !key || !service) return 'failed';
   const { here } = entry(service, await readLinks(key), menu.host);
-  if (here) return (await fillCode(name, menu, service, key)) ? 'filled' : 'failed';
+  if (here && seen) return (await fillCode(name, menu, service, key)) ? 'filled' : 'failed';
   return (await askFirst(name, id)) ? 'asked' : 'failed';
 }
 

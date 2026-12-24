@@ -4,8 +4,9 @@
 // the code of the service chosen, sends it to the field and links the service to the site
 // (src/fill/menus.ts). A service not linked to this site yet is filled here only once the person
 // confirms, as this site may be posing as the one it belongs to; that happens in a window of the
-// extension's own, as the site could hide or cover this menu. A service offered here that does not
-// belong can be taken off the site, and stays among the rest.
+// extension's own, as the site could hide or cover this menu. For the same reason the menu says
+// whether it was in plain view when the person chose (src/fill/sight.ts). A service offered here
+// that does not belong can be taken off the site, and stays among the rest.
 import { badgeColor, initials, matches } from '../popup/format.js';
 import {
   display,
@@ -21,6 +22,7 @@ import {
   type MenuEntry,
   type MenuList,
 } from './messages.js';
+import { watch } from './sight.js';
 
 function element<T extends HTMLElement>(id: string): T {
   const found = document.getElementById(id);
@@ -60,7 +62,7 @@ function say(text: string): void {
 }
 
 /** A service's row; with `remove`, a button that takes it off this site too. */
-function row(service: MenuEntry, pick: (service: MenuEntry) => void, remove?: (service: MenuEntry) => void): HTMLLIElement {
+function row(service: MenuEntry, pick: (service: MenuEntry, clicked: Element) => void, remove?: (service: MenuEntry) => void): HTMLLIElement {
   const item = document.createElement('li');
   const button = document.createElement('button');
   button.type = 'button';
@@ -84,7 +86,7 @@ function row(service: MenuEntry, pick: (service: MenuEntry) => void, remove?: (s
   }
   button.append(badge, names);
   button.setAttribute('aria-label', `Fill the code for ${display(service)}`);
-  button.addEventListener('click', () => pick(service));
+  button.addEventListener('click', () => pick(service, button));
   item.append(button);
   if (remove) {
     const forget = document.createElement('button');
@@ -99,8 +101,8 @@ function row(service: MenuEntry, pick: (service: MenuEntry) => void, remove?: (s
   return item;
 }
 
-async function fill(service: MenuEntry): Promise<void> {
-  const ask: FillChoose = { type: 'fill-choose', menu, service: service.id };
+async function fill(service: MenuEntry, seen: boolean): Promise<void> {
+  const ask: FillChoose = { type: 'fill-choose', menu, service: service.id, seen };
   // The field's frame closes this menu once it has the code.
   const chosen = await chrome.runtime.sendMessage(ask).catch(() => 'failed');
   if (chosen === 'asked') say('Check the site\u2019s address in the CometOTP window, and fill the code from there.');
@@ -110,7 +112,16 @@ async function fill(service: MenuEntry): Promise<void> {
 function offerServices(claimed: ClaimedMenu, first: MenuList): void {
   let list = first;
 
-  const pick = (service: MenuEntry) => void fill(service);
+  const sight = watch(main);
+  let choosing = false;
+  const chosen = async (service: MenuEntry, clicked: Element) => {
+    if (choosing) return;
+    choosing = true;
+    const sighting = await sight(clicked);
+    if (sighting !== 'early') await fill(service, sighting === 'seen');
+    choosing = false;
+  };
+  const pick = (service: MenuEntry, clicked: Element) => void chosen(service, clicked);
 
   // A wrong fill links a service to a site it does not belong to, and a name can match a site it
   // has nothing to do with: either way the person takes it off here, and it joins the rest.

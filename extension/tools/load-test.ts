@@ -560,6 +560,7 @@ async function loadInChrome(binary: string, built: string, relay: string, pages:
         },
         inFrame: (part, expression) => runIn('iframe', part, expression),
         inWindow: (part, expression) => runIn('page', part, expression),
+        tellsVisibility: true,
         frames: async () => {
           const { targetInfos } = await cdp.send('Target.getTargets');
           return (targetInfos as { type: string; url: string }[]).filter((t) => t.type === 'iframe').map((t) => t.url);
@@ -699,6 +700,7 @@ async function loadInFirefox(binary: string, built: string, relay: string, pages
           },
           inFrame,
           inWindow,
+          tellsVisibility: false,
           frames: async () => (await tree()).map((node) => node.url),
         },
         phone,
@@ -943,6 +945,25 @@ for (const type of ['pointerdown', 'mousedown', 'mouseup', 'click', 'focusin', '
   }, true);
 }`;
 
+/**
+ * What a page does to have the person use the menu without knowing: it makes the menu all but
+ * transparent, which leaves it taking clicks, or covers it with something that lets clicks through.
+ */
+const TRICKS: Record<string, string> = {
+  faint: `new MutationObserver(() => {
+  const host = document.querySelector('cometotp-fill');
+  if (host && host.style.opacity !== '0.001') host.style.setProperty('opacity', '0.001', 'important');
+}).observe(document.documentElement, { childList: true });`,
+  covered: `addEventListener('DOMContentLoaded', () => {
+  const cover = document.createElement('div');
+  cover.popover = 'manual';
+  cover.textContent = 'You have won a prize';
+  cover.style.cssText = 'pointer-events: none; inset: 0; width: 100vw; height: 100vh; margin: 0; border: 0; background: white';
+  document.body.append(cover);
+  cover.showPopover();
+});`,
+};
+
 async function startPages(): Promise<Pages> {
   const port = await freePort();
   const frame = `<!doctype html><meta charset="utf-8"><title>Frame</title>
@@ -962,7 +983,14 @@ async function startPages(): Promise<Pages> {
       response.writeHead(200, { 'Content-Type': 'text/javascript' }).end(EVENTS_SCRIPT);
       return;
     }
-    const body = request.url === '/fill.html' ? page : request.url === '/frame.html' ? frame : null;
+    const trick = /^\/(\w+)\.(html|js)$/.exec(request.url ?? '');
+    const script = trick && TRICKS[trick[1]!];
+    if (script && trick[2] === 'js') {
+      response.writeHead(200, { 'Content-Type': 'text/javascript' }).end(script);
+      return;
+    }
+    const tricked = script && page.replace('</script>', `</script><script src="/${trick[1]}.js"></script>`);
+    const body = tricked || (request.url === '/fill.html' ? page : request.url === '/frame.html' ? frame : null);
     if (body === null) {
       response.writeHead(404).end();
       return;
@@ -987,6 +1015,8 @@ interface FillDriver {
   inFrame(part: string, expression: string): Promise<string | undefined>;
   /** Runs an expression in another window whose address contains `part`; undefined without one. */
   inWindow(part: string, expression: string): Promise<string | undefined>;
+  /** Whether the browser says what is in plain view (src/fill/sight.ts). */
+  tellsVisibility: boolean;
   /** The addresses of the tab's frames, to say what was there when something fails. */
   frames(): Promise<string[]>;
 }
@@ -1072,7 +1102,8 @@ async function exerciseSites(driver: FillDriver, serviceId: string): Promise<voi
  * it opens a window that asks about the site, its first. Closing that window closes the menu and
  * fills nothing; confirming there fills the field with the code and links the service to the site.
  * Then six one-digit boxes get one digit each, from the service now offered first, without asking.
- * Taking it off
+ * Where the browser says what is in plain view, the same choice on pages that hide or cover the menu
+ * fills nothing, and asks in the window instead (see TRICKS). Taking it off
  * the site moves it back among the rest; a field in a frame from the same host gets the button, and
  * one from another host does not; Escape closes the menu. The settings page then lists no site, and
  * copes with many (see exerciseSites). Last, where the browser lets the extension give access back
@@ -1123,9 +1154,16 @@ async function exerciseFill(driver: FillDriver, phone: PhoneVault, pages: Pages,
     }
   };
 
+  /** Clicks a service until the click counts: the menu takes none until it has been in view a moment. */
   const choose = async (service: string) => {
     chosenFrom = await menu('location.hash');
-    await menu(`(document.querySelector(${JSON.stringify(service)}).click(), 'chosen')`);
+    const click = `(() => {
+      const row = document.querySelector(${JSON.stringify(service)});
+      if (document.getElementById('choose').hidden || !row) return 'chosen';
+      row.click();
+      return 'clicked';
+    })()`;
+    await waitFor('the menu to take the choice', async () => ((await menu(click)) === 'clicked' ? undefined : true));
   };
   const confirmWindow = (expression: string) => driver.inWindow('fill/confirm.html', expression);
   /** Waits for the window that asks about a fill on this site, and checks what it says. */
@@ -1189,6 +1227,21 @@ async function exerciseFill(driver: FillDriver, phone: PhoneVault, pages: Pages,
   await menuGone();
   const digits = await evaluate("[...document.querySelectorAll('#boxes input')].map((i) => i.value).join('')");
   if (!(await codeSince(digits, service, chosen))) throw new Error(`The boxes hold "${digits}", not the service's code`);
+
+  // A page that hides or covers the menu gets no code from a click in it, though the service is linked.
+  for (const trick of driver.tellsVisibility ? Object.keys(TRICKS) : []) {
+    await driver.visit(`${pages.origin}/${trick}.html`);
+    await button("document.getElementById('otp')");
+    await openMenu("document.getElementById('otp')", false);
+    await inMenu(`the ${trick} menu to offer the service`, "document.querySelector('#offered .issuer')?.textContent", (v) => v === 'GitHub');
+    await choose('#offered .service');
+    await asked(`a choice in a ${trick} menu`, (text) => text.includes('may have hidden or covered'));
+    if ((await evaluate("document.getElementById('otp').value")) !== '') throw new Error(`A ${trick} menu filled a code`);
+    await answer('cancel');
+    await menuGone();
+    if ((await evaluate("document.getElementById('otp').value")) !== '') throw new Error(`Cancelling a ${trick} menu filled a code`);
+  }
+  if (driver.tellsVisibility) await driver.visit(`${pages.origin}/fill.html`);
 
   // Taken off the site, the service is no longer offered first but still listed; Escape closes the menu.
   await button("document.getElementById('otp')");

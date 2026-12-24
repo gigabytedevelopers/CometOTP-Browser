@@ -88,17 +88,17 @@ beforeEach(async () => {
 });
 
 describe('choosing a service', () => {
-  it('fills at once where it was filled before', async () => {
+  it('fills at once where it was filled before, from a menu in plain view', async () => {
     await addLink(localKey, SERVICE, 'github.com');
     const name = await menu();
-    assert.equal(await chooseService(name, SERVICE, menuPage(name)), 'filled');
+    assert.equal(await chooseService(name, SERVICE, true, menuPage(name)), 'filled');
     assert.match(codes()[0]!.code!, /^\d{6}$/);
     assert.equal(windows.size, 0);
   });
 
   it('asks in a window on its first fill, even with a name that matches, and links it once filled', async () => {
     const name = await menu();
-    assert.equal(await chooseService(name, SERVICE, menuPage(name)), 'asked');
+    assert.equal(await chooseService(name, SERVICE, true, menuPage(name)), 'asked');
     assert.deepEqual(codes(), []);
     const ask = asking();
     const about = await question(ask, confirmPage(ask));
@@ -112,12 +112,21 @@ describe('choosing a service', () => {
     assert.equal(await confirmFill(ask, confirmPage(ask)), false);
     assert.equal(codes().length, 1);
   });
+
+  it('asks in a window when the menu was not in plain view, wherever it was filled before', async () => {
+    await addLink(localKey, SERVICE, 'github.com');
+    const name = await menu();
+    assert.equal(await chooseService(name, SERVICE, false, menuPage(name)), 'asked');
+    assert.deepEqual(codes(), []);
+    const ask = asking();
+    assert.equal((await question(ask, confirmPage(ask)))?.service.here, true);
+  });
 });
 
 describe('the window that asks', () => {
   it('is answered only by the extension’s own confirmation page, while unlocked', async () => {
     const name = await menu();
-    await chooseService(name, SERVICE, menuPage(name));
+    await chooseService(name, SERVICE, true, menuPage(name));
     const ask = asking();
     for (const sender of [field, menuPage(ask), { ...confirmPage(ask), id: 'other' }, { id: 'cometotp' }]) {
       assert.equal(await question(ask, sender), null);
@@ -132,7 +141,7 @@ describe('the window that asks', () => {
 
   it('closes the menu when it is closed, and fills nothing after', async () => {
     const name = await menu();
-    await chooseService(name, SERVICE, menuPage(name));
+    await chooseService(name, SERVICE, true, menuPage(name));
     const ask = asking();
     await chrome.windows.remove([...windows.keys()][0]!);
     assert.deepEqual(sent, [{ type: 'fill-close', menu: name }]);
@@ -142,7 +151,7 @@ describe('the window that asks', () => {
 
   it('links nothing when the field is gone', async () => {
     const name = await menu();
-    await chooseService(name, SERVICE, menuPage(name));
+    await chooseService(name, SERVICE, true, menuPage(name));
     const ask = asking();
     waiting = false;
     assert.equal(await confirmFill(ask, confirmPage(ask)), false);
@@ -151,10 +160,10 @@ describe('the window that asks', () => {
 
   it('is the only one: asking again closes the one before', async () => {
     const first = await menu();
-    await chooseService(first, SERVICE, menuPage(first));
+    await chooseService(first, SERVICE, true, menuPage(first));
     const old = asking();
     const second = await menu();
-    await chooseService(second, SERVICE, menuPage(second));
+    await chooseService(second, SERVICE, true, menuPage(second));
     assert.notEqual(asking(), old);
     assert.deepEqual(sent, [{ type: 'fill-close', menu: first }]);
     assert.equal(await confirmFill(old, confirmPage(old)), false);

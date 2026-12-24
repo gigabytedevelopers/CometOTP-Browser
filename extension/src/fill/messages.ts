@@ -67,6 +67,8 @@ export interface FillChoose {
   type: 'fill-choose';
   menu: string;
   service: string;
+  /** Whether the menu was in plain view when the person chose, as far as the browser says (sight.ts). */
+  seen: boolean;
 }
 
 /** What came of a choice: the code was filled, a window asks the person first, or neither. */
@@ -153,7 +155,13 @@ export function isMenuList(value: unknown): value is MenuList {
 }
 
 export function isFillChoose(value: unknown): value is FillChoose {
-  return isObject(value) && value.type === 'fill-choose' && typeof value.menu === 'string' && typeof value.service === 'string';
+  return (
+    isObject(value) &&
+    value.type === 'fill-choose' &&
+    typeof value.menu === 'string' &&
+    typeof value.service === 'string' &&
+    typeof value.seen === 'boolean'
+  );
 }
 
 export function isFillAsked(value: unknown): value is FillAsked {

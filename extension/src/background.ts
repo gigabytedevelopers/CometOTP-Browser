@@ -117,7 +117,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     void listMenu(message.menu, sender).then(sendResponse);
     return true;
   } else if (isFillChoose(message)) {
-    void chooseService(message.menu, message.service, sender).then(
+    void chooseService(message.menu, message.service, message.seen, sender).then(
       (chosen) => {
         sendResponse(chosen);
         if (chosen === 'filled') void sendUsage('code_filled');

@@ -1,5 +1,7 @@
-// The window that asks before a service's first fill on a site (src/fill/menus.ts). It is a window of
-// the extension's own, so the site can neither draw over it nor change how it looks. It names the service and the site; the background fills the code once the person confirms.
+// The window that asks before a code is filled where the choice made in the menu is not enough: a
+// service's first fill on a site, or a menu the page may have hidden or covered (src/fill/menus.ts).
+// It is a window of the extension's own, so the site can neither draw over it nor change how it
+// looks. It names the service and the site; the background fills the code once the person confirms.
 //
 // A site can still time things: have the person click fast, or press Enter, just as the window
 // opens. So Fill takes nothing until the window has been in front for a moment, and Cancel has the
@@ -32,6 +34,12 @@ async function close(): Promise<void> {
 /** Why the person is asked. */
 function reason({ host, service }: FillQuestion): string {
   const name = display(service);
+  if (service.here) {
+    return (
+      `${name} was filled on ${host} before, but the page may have hidden or covered the CometOTP menu. ` +
+      'Fill the code only if you chose this service yourself.'
+    );
+  }
   // The first fill on a site links the service to it, and a name that matches proves nothing:
   // anyone can register github.top. So the person checks the address before it is linked.
   if (service.elsewhere.length) {

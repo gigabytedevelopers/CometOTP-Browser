@@ -27,6 +27,7 @@ const EXPECTED = [
   'fill/menu.js',
   'fill/menus.js',
   'fill/messages.js',
+  'fill/sight.js',
   'fill/sites.js',
   'icons/icon-128.png',
   'icons/icon-16.png',
