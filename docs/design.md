@@ -126,7 +126,11 @@ the pairing QR.
   site first, then issuer matches, then every other service; choosing one fills its code into that
   field and links the site for next time (links are stored encrypted with M). A service not yet
   linked to the site is filled only after the person confirms the site's address, since an
-  issuer's name also matches look-alike domains such as `github.top`. A service linked or matched
+  issuer's name also matches look-alike domains such as `github.top`. They confirm in a window of
+  the extension's own: the menu is drawn in the page, which could make it transparent or cover it
+  and have the person click through without knowing, but no page can draw over another window. A
+  linked service is confirmed there too when Chromium says the menu was not in plain view; Firefox
+  has no way to tell, so there a linked service is filled at once. A service linked or matched
   wrongly can be taken off the site, from the menu or the settings page: its link goes, and a name
   match is kept hidden there (also encrypted with M). A service that leaves the vault takes its
   links and hidden sites with it. Content scripts only ever receive a code, never a secret. Codes
@@ -185,7 +189,8 @@ it changes, when and from where the browser checks it).
 | Thief of the locked computer | Copy the browser profile. | Read it without the extension password or passkey: Argon2id makes guessing slow, so this depends on the password's strength. |
 | Malware on the computer while unlocked | Read every shared secret, and passwords stored in the browser. | This is the accepted cost. Auto-lock shortens the window; switching a service off keeps it phone-only. |
 | Another extension or a web page | See codes filled into pages, as with typing. | Read the extension's storage, or receive secrets: content scripts never hold them. |
-| Phishing site | Show a fake code field, or a look-alike address for the popup. | Get a code without the user choosing a service; linked services only appear on their own sites, and the popup flags services matched only by name. |
+| Phishing site | Show a fake code field, or a look-alike address for the popup; hide or cover the fill menu, so that the user clicks in it unawares. | Get a code without the user choosing a service: linked services only appear on their own sites, a service's first fill on a site is confirmed in a window no page can draw over, and the popup flags services matched only by name. |
+| A site already filled on, turned hostile | In Firefox, get a code of a service linked to it from a click in a hidden menu. | Do so in Chromium, which tells the menu when it is not in plain view, or get the code of any other service. |
 | Thief of the phone | Nothing new. | Read `browsers.dat` without unlocking CometOTP. |
 | Out of scope | A compromised OS on either device. | |
 

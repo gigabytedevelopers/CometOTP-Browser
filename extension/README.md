@@ -44,6 +44,19 @@ for testing.
   links the service to the site (sealed under the local key with the rest of the pairing) and sends
   the code to the field's frame. So the frame never holds the local key, and needs no storage of its
   own, which Firefox partitions for frames in other sites' pages.
+- **The confirmation** opens in a small window of the extension's own (`src/fill/confirm.ts`), not in
+  the menu. The menu is drawn in the page, which could make it all but transparent, or cover it
+  with something that lets clicks through, and have the person choose and confirm without knowing;
+  no page can draw over another window. The window names the service and the site. Its **Fill**
+  takes no click until the window has been in front for a second, and **Cancel** has the focus, so
+  fast clicks or an Enter meant for the page fill nothing. The background decides when to ask, and
+  fills nothing until that window's page answers. Closing the window closes the menu.
+- **A hidden or covered menu** gets no code on a site filled before either, in Chromium. There the
+  menu learns from the browser whether it is in plain view (`src/fill/sight.ts`, an
+  IntersectionObserver with `trackVisibility`). A click in the first half second is ignored, and one
+  in a menu that is covered, faded or distorted opens the confirmation instead, so a page that
+  restyles everything for good reasons costs one more click. Firefox cannot tell, so there a
+  service linked to the site is filled at once.
 - **A service linked to other sites** is never offered elsewhere. Chosen from the rest, it is filled
   only once the person confirms, as a site can pose as another to get its code.
 - **A service offered where it does not belong**, filled there by mistake or matched by a name it
@@ -332,7 +345,8 @@ npm run load-test --workspace @cometotp/extension
   the browser's name, how the popup writes codes and times, which downloaded vaults may replace
   the copy, which fields get the button (fields modelled on GitHub's, Google's, Microsoft's,
   AWS's and Amazon's sign-in pages, and fields that only look like them), which sites and frames
-  may be filled and what the menu offers there, the settings' choices (lock times, and names the
+  may be filled and what the menu offers there, when a click in the menu counts, when the background
+  asks before filling and who may answer, the settings' choices (lock times, and names the
   pairing code can carry), what usage statistics may send and how, a new password around the same
   local key, and pairing. Pairing runs against a relay kept in memory and a phone that does its
   side with the protocol package: the happy path, a code that expires unanswered, and every way it
@@ -374,9 +388,12 @@ npm run load-test --workspace @cometotp/extension
   popup must say it removed the browser, with the pairing and the copy gone. Before that, it
   fills codes into a page it serves
   under a strict content security policy: the code field gets the button and the email field does
-  not; the menu lists every service, a search narrows them to the service and, once the site is
-  confirmed, choosing it fills the field with its code; six one-digit
-  boxes get a digit each from the service, now linked and offered first; taken off the site, it is
+  not; the menu lists every service, a search narrows them to the service, and choosing it opens
+  the window that asks about the site: cancelling there fills nothing, and confirming fills the
+  field with its code; six one-digit
+  boxes get a digit each from the service, now linked and offered first, without asking; in Chrome,
+  pages that make the menu transparent or cover it get no code from the same choice, which asks in
+  the window instead; taken off the site, it is
   listed among the rest again and the settings page lists no site; a frame from the same
   host gets the button and one from another host does not; Escape closes the menu. Neither
   browser, driven this way, can answer the prompt for access to sites or click in the popup as a
