@@ -9,15 +9,38 @@ pages. Its settings page holds the rest, Disconnect included ([design](../docs/d
 ## The codes
 
 Once paired and unlocked, the popup lists the copy's services in the phone's order
-(`src/popup/codes.ts`): each one's badge, issuer and label, its current code grouped as CometOTP
-groups it, and a bar for the time it has left, which turns red for the last five seconds. Codes
-are computed in the browser by the protocol package (§5: TOTP and Steam), and each is recomputed
-as its period turns. Clicking a row copies its code. A search box filters by issuer, label or tag,
-ignoring case and accents. Below the list it says how long ago the phone sent the copy, and from
-which phone. Rows are built with DOM calls, never from HTML, as every name comes from the vault.
+(`src/popup/codes.ts`) as CometOTP does, each on a card: its icon, issuer and label, and its
+current code grouped as CometOTP groups it. A ring at the top counts down the 30 seconds most codes
+last; a code with another period has its own on its card. Codes and rings turn red for the last
+eight seconds. Codes are computed in the browser by the protocol package (§5: TOTP and Steam), and
+each is recomputed as its period turns. Clicking a card copies its code. A search, opened from the
+bottom bar or by typing, filters by issuer, label or tag, ignoring case and accents. Below the list
+it says how long ago the phone sent the copy, and from which phone. Cards are built with DOM calls,
+never from HTML, as every name comes from the vault.
 
 Codes are only as good as the clock: each answer from the relay carries its time, and when this
 computer's clock is more than 30 seconds off, the popup says so and how to fix it.
+
+## How it looks
+
+The extension's pages look like CometOTP on the phone, in light and dark. What they share is in
+`static/ui/ui.css`: the app's colours, shapes, buttons, fields and switches, and its horizontal logo
+at the top of every page. Each page's own stylesheet holds only its layout.
+
+- **Service icons** are the app's (`static/icons/services/`), each under the name the phone sends
+  ([protocol](../docs/protocol.md), §4.3). A service without one, or with one newer than the
+  extension, gets the letter tile the app would draw: the person's initials or the first letter, on
+  their colour or the one the app picks for that name.
+- **The logo and icons** are not edited by hand: `tools/app_icons.py` converts them from a checkout
+  of the Android app. Run it again when the app gains or changes icons:
+
+  ```bash
+  python3 -I extension/tools/app_icons.py ../CometOTP
+  ```
+
+- **The font** is Inter 4.001, regular and bold, the app's own files, under the SIL Open Font License
+  (`static/fonts/`).
+- **The toolbar button** keeps the mark alone, as browsers draw it square and as small as 16 pixels.
 
 ## Filling codes into sites
 
