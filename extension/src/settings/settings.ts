@@ -17,6 +17,8 @@ import { thisBrowser } from '../pair/browser-name.js';
 import { browserAllowsUsage, report, requestBrowserUsage, turnUsageOff, turnUsageOn, usageOffered, usageOn } from '../usage/usage.js';
 import { AUTO_LOCK_CHOICES, autoLockText, lockAlsoText, nameProblem } from './choices.js';
 import { autoLockMinutes, lockWithComputer, pairingName, setAutoLockMinutes, setLockWithComputer, setPairingName } from './prefs.js';
+import { addPasswordButtons } from '../ui/password.js';
+import { tile } from '../ui/tile.js';
 import { FIRST_SITES, findSites, firstSites, siteCount, siteServices, withoutSite, type SiteKind, type SiteService } from './site-list.js';
 import { checkedState, startState, updateText, type UpdateState } from './update.js';
 
@@ -364,7 +366,7 @@ function siteRow({ service, filled, hidden }: SiteService): HTMLLIElement {
     what.textContent = text;
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'link';
+    button.className = 'button text';
     button.textContent = action;
     button.setAttribute('aria-label', label);
     button.dataset.site = JSON.stringify([kind, service.id, site]);
@@ -374,7 +376,10 @@ function siteRow({ service, filled, hidden }: SiteService): HTMLLIElement {
   };
   for (const site of filled) line('filled', site, `Filled on ${site}`, 'Remove', `Stop offering ${name.textContent} first on ${site}`);
   for (const site of hidden) line('hidden', site, `Not offered on ${site}`, 'Offer again', `Offer ${name.textContent} on ${site} again`);
-  item.append(name, sites);
+  const names = document.createElement('div');
+  names.className = 'site-names';
+  names.append(name, sites);
+  item.append(tile(service), names);
   return item;
 }
 
@@ -506,6 +511,7 @@ document.addEventListener('visibilitychange', () => {
 });
 onLockChange(() => void render());
 
+addPasswordButtons();
 passwordStrength.textContent = strengthText('');
 element('version').textContent = `Version ${version}`;
 void render();

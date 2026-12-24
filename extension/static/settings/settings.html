@@ -4,106 +4,141 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>CometOTP settings</title>
-    <link rel="stylesheet" href="../popup/popup.css">
+    <link rel="stylesheet" href="../ui/ui.css">
+    <link rel="stylesheet" href="../ui/page.css">
     <link rel="stylesheet" href="settings.css">
     <script type="module" src="settings.js"></script>
   </head>
   <body>
+    <header class="app-bar">
+      <span class="logo" role="img" aria-label="CometOTP"></span>
+    </header>
     <main>
-      <header>
-        <span class="mark" aria-hidden="true"></span>
-        <h1>CometOTP settings</h1>
-      </header>
+      <h1>Settings</h1>
       <p id="state-note" class="notice" role="status" hidden></p>
 
-      <section class="panel" aria-labelledby="browser-title">
-        <h2 id="browser-title">This browser</h2>
-        <p id="paired-status"></p>
-        <p class="hint">Relay: <span id="relay"></span></p>
-        <form id="name-form" novalidate>
-          <label for="name">Name</label>
-          <input id="name" type="text" autocomplete="off" spellcheck="false">
-          <p id="name-hint" class="hint"></p>
-          <p id="name-error" class="error" role="alert"></p>
-          <p id="name-done" class="hint" role="status"></p>
-          <button id="name-save" class="secondary" type="submit">Save the name</button>
-        </form>
-        <div id="disconnect-panel" hidden>
+      <section class="card" aria-labelledby="browser-title">
+        <h2 id="browser-title"><span class="icon icon-computer"></span>This browser</h2>
+        <div class="part">
+          <p id="paired-status"></p>
+          <p class="hint">Relay: <span id="relay"></span></p>
+          <form id="name-form" novalidate>
+            <div class="field floated">
+              <input id="name" type="text" autocomplete="off" spellcheck="false">
+              <label for="name">Name</label>
+            </div>
+            <p id="name-hint" class="hint"></p>
+            <p id="name-error" class="error" role="alert"></p>
+            <button id="name-save" class="button tonal" type="submit">Save the name</button>
+            <p id="name-done" class="done" role="status"></p>
+          </form>
+        </div>
+        <div id="disconnect-panel" class="part" hidden>
           <h3>Disconnect</h3>
           <p class="hint">Stop showing your codes in this browser.</p>
-          <button id="disconnect" class="secondary" type="button">Disconnect…</button>
-          <div id="disconnect-confirm" class="notice" hidden>
-            <p>Disconnecting deletes this browser's copy of your codes, here and on the relay. Your phone keeps everything, and shows this browser as disconnected the next time it syncs.</p>
-            <div class="actions">
-              <button id="disconnect-yes" class="danger" type="button">Disconnect this browser</button>
-              <button id="disconnect-cancel" class="link" type="button">Cancel</button>
+          <button id="disconnect" class="button tonal" type="button">Disconnect…</button>
+          <div id="disconnect-confirm" class="notice warning" hidden>
+            <div class="part">
+              <p>Disconnecting deletes this browser's copy of your codes, here and on the relay. Your phone keeps everything, and shows this browser as disconnected the next time it syncs.</p>
+              <div class="actions">
+                <button id="disconnect-yes" class="button danger" type="button">Disconnect this browser</button>
+                <button id="disconnect-cancel" class="button text" type="button">Cancel</button>
+              </div>
             </div>
           </div>
         </div>
         <p id="disconnect-done" class="notice" role="status" hidden></p>
       </section>
 
-      <section class="panel" aria-labelledby="lock-title">
-        <h2 id="lock-title">Lock</h2>
-        <label for="auto-lock">Lock after this long without use</label>
-        <select id="auto-lock"></select>
-        <label id="lock-with-computer-row" class="check" hidden><input id="lock-with-computer" type="checkbox"> Also lock when this computer locks</label>
-        <p id="lock-also" class="hint"></p>
+      <section class="card" aria-labelledby="lock-title">
+        <h2 id="lock-title"><span class="icon icon-lock"></span>Lock</h2>
+        <div class="part">
+          <div class="field">
+            <select id="auto-lock"></select>
+            <label for="auto-lock">Lock after this long without use</label>
+            <span class="icon icon-chevron-down"></span>
+          </div>
+          <label id="lock-with-computer-row" class="switch-row" hidden>Also lock when this computer locks <input id="lock-with-computer" type="checkbox" role="switch"></label>
+          <p id="lock-also" class="hint"></p>
+        </div>
 
-        <form id="password-form" novalidate hidden>
+        <form id="password-form" class="part" novalidate hidden>
           <h3>Change the password</h3>
-          <label for="password-current">Current password</label>
-          <input id="password-current" type="password" autocomplete="current-password" required>
-          <label for="password-new">New password</label>
-          <input id="password-new" type="password" autocomplete="new-password" required>
+          <div class="field">
+            <input id="password-current" type="password" placeholder=" " autocomplete="current-password" required>
+            <label for="password-current">Current password</label>
+          </div>
+          <div class="field">
+            <input id="password-new" type="password" placeholder=" " autocomplete="new-password" required>
+            <label for="password-new">New password</label>
+          </div>
           <div id="password-meter" class="meter" role="meter" aria-label="Password strength" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" aria-describedby="password-strength"><div class="meter-bar"></div></div>
           <p id="password-strength" class="hint"></p>
-          <label for="password-confirm">New password again</label>
-          <input id="password-confirm" type="password" autocomplete="new-password" required>
+          <div class="field">
+            <input id="password-confirm" type="password" placeholder=" " autocomplete="new-password" required>
+            <label for="password-confirm">New password again</label>
+          </div>
           <p id="password-error" class="error" role="alert"></p>
-          <p id="password-done" class="hint" role="status"></p>
-          <button id="password-submit" type="submit">Change the password</button>
+          <button id="password-submit" class="button" type="submit">Change the password</button>
+          <p id="password-done" class="done" role="status"></p>
         </form>
 
-        <div id="passkey" hidden>
+        <div id="passkey" class="part" hidden>
           <h3>Passkey</h3>
           <p id="passkey-status" class="hint"></p>
-          <button id="passkey-add" class="secondary" type="button">Add a passkey</button>
-          <button id="passkey-remove" class="link" type="button" hidden>Remove the passkey</button>
+          <div class="actions">
+            <button id="passkey-add" class="button tonal" type="button">Add a passkey</button>
+            <button id="passkey-remove" class="button text" type="button" hidden>Remove the passkey</button>
+          </div>
           <p id="passkey-error" class="error" role="alert"></p>
         </div>
       </section>
 
-      <section class="panel" aria-labelledby="filling-title">
-        <h2 id="filling-title">Fill codes into sites</h2>
-        <p id="filling-status" class="hint"></p>
-        <button id="filling-on" class="secondary" type="button">Turn on</button>
-        <button id="filling-off" class="link" type="button" hidden>Turn off</button>
-        <div id="sites" hidden>
+      <section class="card" aria-labelledby="filling-title">
+        <h2 id="filling-title"><span class="icon icon-code"></span>Fill codes into sites</h2>
+        <div class="part">
+          <p id="filling-status" class="hint"></p>
+          <div class="actions">
+            <button id="filling-on" class="button tonal" type="button">Turn on</button>
+            <button id="filling-off" class="button tonal" type="button" hidden>Turn off</button>
+          </div>
+        </div>
+        <div id="sites" class="part" hidden>
           <h3 id="sites-title" tabindex="-1">Sites</h3>
           <p id="sites-status" class="hint"></p>
-          <input id="sites-search" type="search" placeholder="Find a site or service" aria-label="Find a site or service" aria-controls="sites-list" autocomplete="off" spellcheck="false" hidden>
+          <div class="search">
+            <input id="sites-search" type="search" placeholder="Find a site or service" aria-label="Find a site or service" aria-controls="sites-list" autocomplete="off" spellcheck="false" hidden>
+            <span class="icon icon-search"></span>
+          </div>
           <p id="sites-found" class="hint" role="status"></p>
           <ul id="sites-list" class="sites" aria-label="Sites your services are linked to"></ul>
-          <button id="sites-all" class="link" type="button" hidden></button>
+          <button id="sites-all" class="button text" type="button" hidden></button>
         </div>
       </section>
 
-      <section id="usage" class="panel" aria-labelledby="usage-title" hidden>
-        <h2 id="usage-title">Usage statistics</h2>
-        <p id="usage-status" class="hint"></p>
-        <button id="usage-on" class="secondary" type="button">Turn on</button>
-        <button id="usage-off" class="link" type="button" hidden>Turn off</button>
+      <section id="usage" class="card" aria-labelledby="usage-title" hidden>
+        <h2 id="usage-title"><span class="icon icon-info"></span>Usage statistics</h2>
+        <div class="part">
+          <p id="usage-status" class="hint"></p>
+          <div class="actions">
+            <button id="usage-on" class="button tonal" type="button">Turn on</button>
+            <button id="usage-off" class="button tonal" type="button" hidden>Turn off</button>
+          </div>
+        </div>
       </section>
 
-      <section class="panel" aria-labelledby="update-title">
-        <h2 id="update-title">Updates</h2>
-        <p id="update-status" class="hint" role="status"></p>
-        <button id="update-check" class="secondary" type="button" hidden>Check for updates</button>
-        <button id="update-restart" class="link" type="button" hidden>Restart now</button>
+      <section class="card" aria-labelledby="update-title">
+        <h2 id="update-title"><span class="icon icon-update"></span>Updates</h2>
+        <div class="part">
+          <p id="update-status" class="hint" role="status"></p>
+          <div class="actions">
+            <button id="update-check" class="button tonal" type="button" hidden>Check for updates</button>
+            <button id="update-restart" class="button text" type="button" hidden>Restart now</button>
+          </div>
+        </div>
       </section>
 
-      <p class="version" id="version"></p>
+      <p class="hint center" id="version"></p>
     </main>
   </body>
 </html>

@@ -1,117 +1,129 @@
-/* The settings page: the popup's look, in a page of its own. */
+/* The settings page: a card for each part, as the app groups its own. */
 main {
-  width: auto;
-  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 600px;
   margin: 0 auto;
-  padding: 32px 24px;
+  padding: 8px 16px 48px;
 }
 
-header {
+main > h1 {
+  padding: 0 8px 4px;
+}
+
+.card {
+  --under: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 24px 24px;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+
+.card > h2 {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-header h1 {
-  margin: 0;
-  text-align: left;
+/* A label over the outline needs room above it. */
+.field.floated,
+.field:has(select) {
+  margin-top: 6px;
 }
 
-h3 {
-  margin: 20px 0 2px;
-  font-size: 14px;
+/* What each card holds, with a line between one part and the next. */
+.part {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
 }
 
-.panel p {
-  margin: 6px 0;
+.part > .field,
+.part > .search,
+.part > .switch-row,
+.part > form,
+.part > .meter,
+.part > ul {
+  width: 100%;
 }
 
-select {
-  font: inherit;
-  padding: 8px 10px;
-  margin: 6px 0 2px;
-  border: 1px solid var(--outline);
-  border-radius: var(--radius);
-  background: var(--field);
-  color: var(--text);
+.card > .part ~ .part {
+  padding-top: 20px;
+  border-top: 1px solid var(--outline-variant);
 }
 
-select:focus-visible {
-  outline: 2px solid var(--brand);
-  outline-offset: 1px;
+.hint {
+  font-size: 13px;
 }
 
 /* Buttons as wide as their words: the page is wider than the popup. */
-button {
+.button {
   width: auto;
-  padding: 9px 18px;
+  min-height: 44px;
 }
 
-button.link {
-  padding: 9px 6px;
-}
-
-.hint:empty {
-  display: none;
-}
-
-form {
-  max-width: 360px;
-}
-
-form button {
+form .button {
   align-self: flex-start;
 }
 
+.button.text {
+  padding: 8px 12px;
+}
+
 .actions {
-  display: flex;
-  flex-wrap: wrap;
+  flex-flow: row wrap;
   align-items: center;
-  gap: 8px;
-}
-
-#disconnect-confirm {
-  margin-top: 10px;
-}
-
-/* A setting that is on or off, with its words beside the box. */
-label.check {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 12px 0 2px;
-  font-weight: 400;
-  font-size: 14px;
-}
-
-label.check input {
-  width: auto;
   margin: 0;
-  padding: 0;
+}
+
+.actions:not(:has(> :not([hidden]))) {
+  display: none;
+}
+
+.done {
+  color: var(--good-text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.done:empty {
+  display: none;
+}
+
+.search:has(input[hidden]) {
+  display: none;
 }
 
 /* The sites each service is linked to or hidden on, each with a button to forget it. */
-#sites-search {
-  width: 100%;
-  max-width: 360px;
-  box-sizing: border-box;
-  margin: 8px 0 2px;
-}
-
 .sites,
 .sites ul {
-  list-style: none;
   margin: 0;
   padding: 0;
+  list-style: none;
 }
 
 .sites > li {
-  margin-top: 10px;
+  display: flex;
+  gap: 14px;
+  padding: 12px 0;
+}
+
+.sites > li + li {
+  border-top: 1px solid var(--outline-variant);
+}
+
+.sites .site-names {
+  flex: 1;
+  min-width: 0;
 }
 
 .sites .site-service {
-  margin: 0;
-  font-weight: 600;
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 
@@ -120,10 +132,21 @@ label.check input {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
   overflow-wrap: anywhere;
 }
 
-.sites ul button {
+.sites ul .button {
   flex: none;
-  margin: 0;
+  min-height: 36px;
+  margin-right: -12px;
+  padding: 4px 12px;
+  font-size: 13px;
+}
+
+@media (forced-colors: active) {
+  .card {
+    border: 1px solid;
+  }
 }
