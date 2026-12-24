@@ -7,7 +7,8 @@
 // extension's own, as the site could hide or cover this menu. For the same reason the menu says
 // whether it was in plain view when the person chose (src/fill/sight.ts). A service offered here
 // that does not belong can be taken off the site, and stays among the rest.
-import { badgeColor, initials, matches } from '../popup/format.js';
+import { matches } from '../popup/format.js';
+import { tile } from '../ui/tile.js';
 import {
   display,
   isClaimedMenu,
@@ -67,11 +68,6 @@ function row(service: MenuEntry, pick: (service: MenuEntry, clicked: Element) =>
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'service';
-  const badge = document.createElement('span');
-  badge.className = 'badge';
-  badge.textContent = initials(service);
-  badge.style.background = badgeColor(service);
-  badge.setAttribute('aria-hidden', 'true');
   const names = document.createElement('span');
   names.className = 'names';
   const issuer = document.createElement('span');
@@ -84,15 +80,17 @@ function row(service: MenuEntry, pick: (service: MenuEntry, clicked: Element) =>
     label.textContent = service.label;
     names.append(label);
   }
-  button.append(badge, names);
+  button.append(tile(service), names);
   button.setAttribute('aria-label', `Fill the code for ${display(service)}`);
   button.addEventListener('click', () => pick(service, button));
   item.append(button);
   if (remove) {
     const forget = document.createElement('button');
     forget.type = 'button';
-    forget.className = 'forget';
-    forget.textContent = '\u00d7';
+    forget.className = 'icon-button forget';
+    const cross = document.createElement('span');
+    cross.className = 'icon icon-close';
+    forget.append(cross);
     forget.title = 'Not for this site';
     forget.setAttribute('aria-label', `Stop offering ${display(service)} here`);
     forget.addEventListener('click', () => remove(service));

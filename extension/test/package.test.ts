@@ -1,7 +1,7 @@
 // The built packages (npm test builds first): what each one holds, that its zip holds the same,
 // that the check finds nothing, and that it would find what it is there to catch.
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,8 +9,15 @@ import { after, describe, it } from 'node:test';
 
 import { checkPackage } from '../tools/check.js';
 import { TARGETS, manifest } from '../tools/manifest.js';
-import { listFiles, rewriteImports, targetDir, version, zipPath } from '../tools/package.js';
+import { EXTENSION_DIR, listFiles, rewriteImports, targetDir, version, zipPath } from '../tools/package.js';
 import { unzip } from './unzip.js';
+
+/** The icons copied from CometOTP (tools/app_icons.py), hundreds of them, as the packages list them. */
+function drawings(folder: 'services' | 'ui'): string[] {
+  return readdirSync(join(EXTENSION_DIR, 'static', 'icons', folder))
+    .sort()
+    .map((name) => `icons/${folder}/${name}`);
+}
 
 const EXPECTED = [
   'background.js',
@@ -29,11 +36,16 @@ const EXPECTED = [
   'fill/messages.js',
   'fill/sight.js',
   'fill/sites.js',
+  'fonts/LICENSE',
+  'fonts/inter-bold.ttf',
+  'fonts/inter-regular.ttf',
   'icons/icon-128.png',
   'icons/icon-16.png',
   'icons/icon-32.png',
   'icons/icon-48.png',
-  'icons/mark.svg',
+  'icons/logo.svg',
+  ...drawings('services'),
+  ...drawings('ui'),
   'lib/hash-wasm/LICENSE',
   'lib/hash-wasm/index.esm.js',
   'lib/protocol/codes.js',
@@ -75,6 +87,11 @@ const EXPECTED = [
   'sync/store.js',
   'sync/sync.js',
   'sync/vault.js',
+  'ui/page.css',
+  'ui/password.js',
+  'ui/ring.js',
+  'ui/tile.js',
+  'ui/ui.css',
   'usage/measurement.js',
   'usage/usage.js',
 ];

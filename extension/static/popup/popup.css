@@ -1,339 +1,468 @@
-:root {
-  color-scheme: light dark;
-  --brand: #29339b;
-  --on-brand: #ffffff;
-  --text: #1b1b1f;
-  --muted: #5d5e66;
-  --background: #ffffff;
-  --field: #ffffff;
-  --outline: #c6c5d0;
-  --error: #ba1a1a;
-  --fair: #b26a00;
-  --good: #2e7d32;
-  --radius: 8px;
+/* The popup: the app's main screen, with its top bar, cards and bottom bar. */
+html {
+  width: 360px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --brand: #bdc2ff;
-    --on-brand: #121a6b;
-    --text: #e4e1e6;
-    --muted: #c6c5d0;
-    --background: #1b1b1f;
-    --field: #2a2a2e;
-    --outline: #46464f;
-    --error: #ffb4ab;
-    --fair: #ffb951;
-    --good: #81c784;
-  }
-}
-
-/* Author display rules (forms are flex) would otherwise beat the hidden attribute. */
-[hidden] {
-  display: none !important;
-}
-
-html,
 body {
-  margin: 0;
-  background: var(--background);
-  color: var(--text);
-  font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 360px;
+  height: 580px;
+  overflow: hidden;
 }
 
 main {
-  width: 320px;
-  box-sizing: border-box;
-  padding: 20px 24px 16px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--outline) transparent;
 }
 
-header {
-  text-align: center;
+/* It takes the focus only so that Tab starts from it. */
+#content:focus {
+  outline: 0;
 }
 
-/* CometOTP's mark, in the theme's brand colour, so it shows on a dark background too. */
-.mark {
-  display: inline-block;
-  width: 40px;
-  height: 27px;
-  background: var(--brand);
-  mask: url(../icons/mark.svg) center / contain no-repeat;
+/* The countdown most codes share, at the end of the top bar. */
+.app-bar {
+  flex: none;
 }
 
-h1 {
-  margin: 8px 0 4px;
-  font-size: 18px;
-  text-align: center;
+#countdown {
+  position: absolute;
+  top: 14px;
+  right: 14px;
 }
 
-p {
-  margin: 4px 0;
+.ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
 }
 
-.lead {
-  text-align: center;
-  color: var(--muted);
+.ring svg {
+  display: block;
 }
 
-form {
+.ring-track {
+  stroke: var(--outline-variant);
+}
+
+.ring-arc {
+  stroke: var(--primary);
+  transition: stroke-dashoffset 1s linear, stroke 0.15s;
+}
+
+.ring-label {
+  position: absolute;
+  color: var(--text);
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ending .ring-arc,
+.ring.ending .ring-arc {
+  stroke: var(--ending);
+}
+
+.ending .ring-label,
+.ring.ending .ring-label {
+  color: var(--ending);
+}
+
+/* The search, which takes the logo's place. */
+#search-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 0 60px 0 8px;
+}
+
+#search-bar .search {
+  flex: 1;
+}
+
+#search-bar input {
+  height: 40px;
+  background: var(--surface);
+}
+
+#search-bar .search .icon {
+  top: 9px;
+}
+
+/* A screen with one thing to say or ask. */
+.message {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin-top: 12px;
+  gap: 12px;
+  min-height: 100%;
+  padding: 8px 24px 24px;
+  text-align: center;
 }
 
-label {
-  font-weight: 600;
-  font-size: 13px;
+.message .hero {
+  margin-bottom: 0;
 }
 
-input {
-  font: inherit;
-  padding: 9px 10px;
-  border: 1px solid var(--outline);
-  border-radius: var(--radius);
-  background: var(--field);
-  color: var(--text);
+.message .notice,
+.message .error,
+.message .strength,
+.message .card {
+  text-align: left;
 }
 
-input:focus-visible,
-button:focus-visible {
-  outline: 2px solid var(--brand);
-  outline-offset: 1px;
+#locked,
+#unpaired {
+  justify-content: center;
 }
 
-.meter {
-  height: 6px;
-  border-radius: 3px;
-  background: var(--outline);
-  overflow: hidden;
+#unlocked {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
 }
 
-.meter-bar {
-  height: 100%;
-  width: 0;
-  transition: width 0.15s;
-}
-
-.meter[data-score="0"] .meter-bar { width: 8%; background: var(--error); }
-.meter[data-score="1"] .meter-bar { width: 25%; background: var(--error); }
-.meter[data-score="2"] .meter-bar { width: 50%; background: var(--fair); }
-.meter[data-score="3"] .meter-bar { width: 75%; background: var(--good); }
-.meter[data-score="4"] .meter-bar { width: 100%; background: var(--good); }
-
-button {
-  font: inherit;
-  font-weight: 600;
-  margin-top: 8px;
-  padding: 10px;
-  border: 0;
-  border-radius: var(--radius);
-  background: var(--brand);
-  color: var(--on-brand);
-  cursor: pointer;
-  width: 100%;
-}
-
-button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-button.secondary {
-  background: none;
-  color: var(--brand);
-  border: 1px solid var(--brand);
-}
-
-button.link {
-  background: none;
-  color: var(--brand);
-  font-weight: 500;
-  padding: 6px;
-}
-
-button.danger {
-  background: var(--error);
-  color: var(--background);
-}
-
-.hint {
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.error {
-  font-size: 13px;
-  color: var(--error);
+#unpaired {
+  flex: 1;
   min-height: 0;
 }
 
-.error:empty {
-  display: none;
+.message form,
+#passkey-unlock,
+#pair {
+  margin-top: 8px;
 }
 
-h2 {
-  margin: 0 0 2px;
-  font-size: 14px;
+.strength {
+  display: grid;
+  gap: 6px;
 }
 
-.panel {
-  margin-top: 16px;
-  padding-top: 12px;
-  border-top: 1px solid var(--outline);
+#passkey-unlock {
+  display: grid;
+  gap: 12px;
 }
 
 .divider {
-  margin: 12px 0 0;
-  font-size: 12px;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  gap: 12px;
   color: var(--muted);
+  font-size: 12px;
 }
 
-.center {
-  text-align: center;
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
   height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+  background: var(--outline);
 }
 
-.notice {
-  margin: 8px 0;
-  padding: 8px 10px;
-  border-radius: var(--radius);
-  background: var(--field);
-  border: 1px solid var(--outline);
-  font-size: 13px;
+/* Next to the passkey, the password comes second. */
+body[data-passkey="added"] #unlock-submit {
+  background: var(--container);
+  color: var(--on-container);
 }
 
-.notice.warning {
-  border-color: var(--fair);
+.card {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
 }
 
-#search {
-  width: 100%;
-  box-sizing: border-box;
-  margin-bottom: 8px;
+/* The codes. */
+#codes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 8px 0;
 }
 
 .services {
-  list-style: none;
-  margin: 0 -8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
   padding: 0;
+  list-style: none;
+}
+
+.services:not(:has(li:not([hidden]))) {
+  display: none;
 }
 
 /* The titles over the site's services and the rest, when the site has some. */
 .section {
-  margin: 8px 0 2px;
-  font-size: 12px;
-  font-weight: 600;
+  overflow: hidden;
+  padding: 4px 8px 0;
   color: var(--muted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .service {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 14px;
   width: 100%;
+  min-height: 78px;
   margin: 0;
-  padding: 8px;
-  background: none;
-  color: var(--text);
-  font-weight: 400;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
   text-align: left;
+  transition: background-color 0.15s;
 }
 
 .service:hover {
-  background: var(--field);
+  background: color-mix(in srgb, var(--surface), var(--text) 4%);
 }
 
-.badge {
-  flex: none;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 700;
+.service:focus-visible {
+  outline-offset: -2px;
 }
 
 .names {
-  flex: 1;
-  min-width: 0;
   display: flex;
+  flex: 1;
   flex-direction: column;
+  min-width: 0;
 }
 
 .issuer,
 .label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.issuer {
-  font-weight: 600;
-}
-
-.label {
-  font-size: 12px;
   color: var(--muted);
-}
-
-.code-box {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.02em;
 }
 
 .code {
-  font-size: 18px;
+  font-size: 24px;
   font-weight: 700;
-  letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;
-  color: var(--brand);
+  line-height: 30px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
 }
 
-.service.copied .code {
-  color: var(--good);
+.service.ending .code {
+  color: var(--ending);
 }
 
-.timer {
-  width: 64px;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--outline);
-  overflow: hidden;
-}
-
-.timer-bar {
-  display: block;
-  height: 100%;
-  background: var(--brand);
-}
-
-.service.ending .timer-bar {
-  background: var(--error);
-}
-
-#reset {
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--outline);
-}
-
-.version {
-  margin-top: 16px;
-  font-size: 11px;
-  text-align: center;
+.trailing {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 28px;
   color: var(--muted);
+}
+
+.trailing .ring-label {
+  font-size: 9px;
+}
+
+.service.copied .trailing .icon {
+  color: var(--good-text);
+}
+
+#codes .notice {
+  margin: 0;
+}
+
+/* Nothing to list: the app's picture and what to do. */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 24px 24px;
+  text-align: center;
+}
+
+.empty .icon {
+  width: 150px;
+  height: 130px;
+  margin-bottom: 12px;
+  color: var(--accent);
+}
+
+#updated {
+  margin-top: 6px;
+}
+
+#lock-hint {
+  padding: 4px 24px 16px;
+}
+
+/* The bottom bar: plain, with its buttons named, until there are codes. */
+#dock {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 56px;
+  padding: 0 14px;
+}
+
+#settings,
+#lock {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  margin: 0;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--accent);
+  font-weight: 700;
+  transition: background-color 0.15s;
+}
+
+#settings:hover,
+#lock:hover {
+  background: color-mix(in srgb, transparent, var(--accent) 10%);
+}
+
+body:not([data-view="unlocked"]) #lock,
+.dock-shape,
+#search-open {
+  display: none;
+}
+
+/* With codes, it is the app's: a notch, and in it a round button, which here locks. */
+body[data-view="unlocked"][data-paired="yes"] {
+  & #dock {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    justify-content: space-between;
+  }
+
+  & .dock-shape {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    display: block;
+    overflow: visible;
+    fill: var(--bar);
+    filter: drop-shadow(0 -1px 2px var(--bar-shadow));
+    stroke: var(--bar-line);
+  }
+
+  /* So no card shows through the gap around the button. */
+  & .dock-gap {
+    fill: var(--background);
+    stroke: none;
+  }
+
+  & #dock .button-text {
+    display: none;
+  }
+
+  & #settings,
+  & #search-open {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    padding: 0;
+    border-radius: 50%;
+    color: var(--text);
+  }
+
+  & #settings:hover {
+    background: color-mix(in srgb, transparent, var(--text) 8%);
+  }
+
+  & #lock {
+    position: absolute;
+    top: -26px;
+    left: 154px;
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--primary);
+    box-shadow: var(--raised-shadow);
+    color: var(--on-primary);
+  }
+
+  & #lock:hover {
+    background: color-mix(in srgb, var(--primary), #ffffff 12%);
+  }
+
+  /* The last card scrolls clear of the bar and its button. */
+  & #lock-hint {
+    padding-bottom: 96px;
+  }
+}
+
+/* The app's short message at the bottom of the screen. */
+.toast {
+  position: absolute;
+  bottom: 94px;
+  left: 50%;
+  max-width: 320px;
+  padding: 10px 18px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--text);
+  box-shadow: var(--raised-shadow);
+  color: var(--background);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  transition: opacity 0.15s, transform 0.15s;
+}
+
+.toast.shown {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@media (forced-colors: active) {
+  .service,
+  .card,
+  #lock,
+  .toast {
+    border: 1px solid;
+  }
+
+  .ring-arc {
+    stroke: CanvasText;
+  }
+
+  .ending .ring-arc {
+    stroke: Mark;
+  }
+
+  .dock-shape {
+    fill: Canvas !important;
+    stroke: CanvasText !important;
+  }
 }

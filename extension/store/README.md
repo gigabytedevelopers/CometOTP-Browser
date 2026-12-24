@@ -46,13 +46,13 @@ Needs CometOTP for Android, with a lock (a PIN, a password or your screen lock) 
 
 ## Chrome Web Store: promo tile
 
-**Small promo tile:** `promo-tile/small-440x280.png`, 440 × 280: the mark in white over the brand
-indigo, the name, and the screenshots' headline. `promo-tile/draw.py` draws it from
-`static/icons/mark.svg`, so a change to the mark or the colours is redrawn rather than edited by
-hand. It needs Python 3 with Pillow, and Inter's variable font:
+**Small promo tile:** `promo-tile/small-440x280.png`, 440 × 280: the horizontal logo in white over
+the brand indigo, and the screenshots' headline. `promo-tile/draw.py` draws it from
+`static/icons/logo.svg` and the extension's own font, so a change to the logo or the colours is
+redrawn rather than edited by hand. It needs Python 3 with Pillow:
 
 ```bash
-py -3 -I extension/store/promo-tile/draw.py "C:/Windows/Fonts/Inter-VariableFont_opsz,wght.ttf"
+python3 -I extension/store/promo-tile/draw.py
 ```
 
 **Marquee promo tile** (1400 × 560): none. It is optional, and shown only if the store features
@@ -107,7 +107,7 @@ Build: Node.js 22 or later, any operating system.
   npm ci --ignore-scripts
   npm run build --workspace @cometotp/protocol
   npm run build --workspace @cometotp/extension
-The Firefox package is then extension/dist/cometotp-firefox-X.Y.Z.zip, the same bytes as the one uploaded (compare with sha256sum). tsc compiles the TypeScript, with nothing bundled or minified. The only third-party code, hash-wasm 4.12.0 (Argon2id, as WebAssembly) and qrcode-generator 2.0.4, is copied unchanged from npm into lib/.
+The Firefox package is then extension/dist/cometotp-firefox-X.Y.Z.zip, the same bytes as the one uploaded (compare with sha256sum). tsc compiles the TypeScript, with nothing bundled or minified. The only third-party code, hash-wasm 4.12.0 (Argon2id, as WebAssembly) and qrcode-generator 2.0.4, is copied unchanged from npm into lib/. The font in fonts/ is Inter 4.001 (SIL Open Font License), and the service icons in icons/services/ are the ones the CometOTP app uses.
 
 Trying it: set a password in the popup. The settings page opens from the popup's Settings. Pairing needs CometOTP for Android with a lock set: the pairing page shows a QR code that the app scans. "Fill codes into sites" in the settings asks for access to sites; the content script only looks for one-time-code fields.
 

@@ -1,46 +1,79 @@
 /* The pairing page: a tab, so it can be wider than the popup and stay open while you use your phone. */
-
-body {
-  min-height: 100vh;
-  display: flex;
-  justify-content: center;
-}
-
-main {
-  width: 420px;
-  max-width: 100%;
-  padding-top: 48px;
-}
-
 #qr {
   display: block;
-  width: 264px;
-  height: 264px;
-  margin: 16px auto 8px;
+  width: 296px;
+  height: 296px;
+  margin: 12px 0 4px;
+  padding: 16px;
   /* Always dark on light, whatever the theme: scanners need the contrast. */
   background: #ffffff;
-  border-radius: 8px;
+  border-radius: var(--radius-large);
+  box-shadow: var(--card-shadow);
 }
 
-.center {
-  text-align: center;
+#countdown {
+  font-variant-numeric: tabular-nums;
+}
+
+#relay-form {
+  width: 100%;
+  margin-top: 12px;
 }
 
 button.inline {
-  display: inline;
-  width: auto;
   margin: 0;
-  padding: 0;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 4px;
   background: none;
-  color: var(--brand);
-  font-weight: 600;
+  color: var(--accent);
+  font-weight: 700;
 }
 
+button.inline:hover {
+  text-decoration: underline;
+}
+
+/* The six digits, as the phone shows them. */
 .sas {
-  margin: 20px 0 12px;
+  margin: 12px 0 0;
+  padding: 8px 24px;
+  border-radius: var(--radius-card);
+  background: var(--container);
+  color: var(--text);
   font-size: 40px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-align: center;
   font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
+
+/* The computer with a badge, once pairing is over. */
+.badged {
+  position: relative;
+}
+
+.badge {
+  position: absolute;
+  top: -6px;
+  right: -10px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--background);
+  color: #ffffff;
+}
+
+.badge.good {
+  background: var(--good);
+}
+
+.badge.bad {
+  background: var(--danger);
+}
+
+.badge .icon {
+  width: 18px;
+  height: 18px;
 }

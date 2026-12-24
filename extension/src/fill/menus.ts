@@ -131,9 +131,9 @@ function claimed(name: string, sender: chrome.runtime.MessageSender): Promise<Me
 }
 
 function entry(service: Service, links: Links, host: string): MenuEntry {
-  const { id, issuer, label, initials, badge, tags } = service;
+  const { id, issuer, label, icon, initials, badge, tags } = service;
   const here = (links[id] ?? []).some((linked) => within(host, linked));
-  return { id, issuer, label, initials, badge, tags, here, elsewhere: linkedElsewhere(service, links, host) };
+  return { id, issuer, label, icon, initials, badge, tags, here, elsewhere: linkedElsewhere(service, links, host) };
 }
 
 export async function listMenu(name: string, sender: chrome.runtime.MessageSender): Promise<MenuList> {

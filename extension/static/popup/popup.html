@@ -4,82 +4,111 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>CometOTP</title>
+    <link rel="stylesheet" href="../ui/ui.css">
     <link rel="stylesheet" href="popup.css">
     <script type="module" src="popup.js"></script>
   </head>
   <body>
-    <main>
-      <header>
-        <span class="mark" aria-hidden="true"></span>
-      </header>
+    <header class="app-bar">
+      <span id="logo" class="logo" role="img" aria-label="CometOTP"></span>
+      <div id="search-bar" hidden>
+        <button id="search-close" class="icon-button" type="button" aria-label="Close search"><span class="icon icon-back"></span></button>
+        <div class="search">
+          <input id="search" type="search" placeholder="Search" aria-label="Search your services" autocomplete="off" spellcheck="false">
+          <span class="icon icon-search"></span>
+        </div>
+      </div>
+      <span id="countdown"></span>
+    </header>
 
-      <section id="setup" hidden>
+    <main id="content" tabindex="-1">
+      <section id="setup" class="message" hidden>
         <h1>Set a password</h1>
         <p class="lead">It protects the codes this browser will keep. CometOTP on your phone keeps its own lock.</p>
         <form id="setup-form" novalidate>
-          <label for="setup-password">Password</label>
-          <input id="setup-password" type="password" autocomplete="new-password" required>
-          <div id="setup-meter" class="meter" role="meter" aria-label="Password strength" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" aria-describedby="setup-strength"><div class="meter-bar"></div></div>
-          <p id="setup-strength" class="hint">At least 10 characters. A few unrelated words make a strong one.</p>
-          <label for="setup-confirm">Password again</label>
-          <input id="setup-confirm" type="password" autocomplete="new-password" required>
+          <div class="field">
+            <input id="setup-password" type="password" placeholder=" " autocomplete="new-password" required>
+            <label for="setup-password">Password</label>
+          </div>
+          <div class="strength">
+            <div id="setup-meter" class="meter" role="meter" aria-label="Password strength" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" aria-describedby="setup-strength"><div class="meter-bar"></div></div>
+            <p id="setup-strength" class="hint">At least 10 characters. A few unrelated words make a strong one.</p>
+          </div>
+          <div class="field">
+            <input id="setup-confirm" type="password" placeholder=" " autocomplete="new-password" required>
+            <label for="setup-confirm">Password again</label>
+          </div>
           <p id="setup-error" class="error" role="alert"></p>
-          <button id="setup-submit" type="submit">Set password</button>
+          <button id="setup-submit" class="button" type="submit">Set password</button>
         </form>
         <p class="hint">If you forget it, reset the extension and pair it again: your phone keeps everything.</p>
       </section>
 
-      <section id="locked" hidden>
+      <section id="locked" class="message" hidden>
+        <span class="icon icon-lock hero"></span>
         <h1>CometOTP is locked</h1>
-        <p id="lock-reason" class="lead center"></p>
+        <p id="lock-reason" class="lead"></p>
         <div id="passkey-unlock" hidden>
-          <button id="passkey-unlock-submit" type="button">Unlock with passkey</button>
+          <button id="passkey-unlock-submit" class="button" type="button"><span class="icon icon-fingerprint"></span><span class="button-text">Unlock with passkey</span></button>
           <p id="passkey-unlock-error" class="error" role="alert"></p>
           <p class="divider">or use your password</p>
         </div>
         <form id="unlock-form" novalidate>
-          <label for="unlock-password">Password</label>
-          <input id="unlock-password" type="password" autocomplete="current-password" required>
+          <div class="field">
+            <input id="unlock-password" type="password" placeholder=" " autocomplete="current-password" required>
+            <label for="unlock-password">Password</label>
+          </div>
           <p id="unlock-error" class="error" role="alert"></p>
-          <button id="unlock-submit" type="submit">Unlock</button>
+          <button id="unlock-submit" class="button" type="submit">Unlock</button>
         </form>
-        <button id="forgot" class="link" type="button">Forgot your password?</button>
-        <div id="reset" hidden>
+        <button id="forgot" class="button text" type="button">Forgot your password?</button>
+        <div id="reset" class="card" hidden>
           <p>Resetting removes this browser's copy of your codes, here and on the relay, and its password. Then set a new password and pair it with your phone again: your phone keeps everything.</p>
-          <button id="reset-submit" class="danger" type="button">Reset the extension</button>
-          <button id="reset-cancel" class="link" type="button">Cancel</button>
+          <button id="reset-submit" class="button danger" type="button">Reset the extension</button>
+          <button id="reset-cancel" class="button text" type="button">Cancel</button>
         </div>
       </section>
 
       <section id="unlocked" hidden>
-        <div id="unpaired" hidden>
-          <h1>Unlocked</h1>
-          <p id="notice" class="notice" role="status" hidden></p>
+        <div id="unpaired" class="message" hidden>
+          <span class="icon icon-computer hero"></span>
+          <h1>No phone paired yet</h1>
           <p id="pairing-status" class="lead"></p>
-          <button id="pair" type="button">Pair with your phone</button>
+          <p id="notice" class="notice" role="status" hidden></p>
+          <button id="pair" class="button" type="button">Pair with your phone</button>
         </div>
         <div id="codes" hidden>
-          <input id="search" type="search" placeholder="Search" aria-label="Search your services" autocomplete="off" spellcheck="false">
           <p id="clock-warning" class="notice warning" role="status" hidden></p>
           <p id="sync-warning" class="notice warning" role="status" hidden></p>
-          <button id="repair" class="secondary" type="button" hidden>Disconnect and pair again</button>
-          <p id="site-title" class="section" hidden></p>
+          <button id="repair" class="button tonal" type="button" hidden>Disconnect and pair again</button>
+          <h2 id="site-title" class="section" hidden></h2>
           <ul id="site-linked" class="services" aria-labelledby="site-title"></ul>
-          <p id="site-note" class="hint" hidden></p>
+          <p id="site-note" class="notice" hidden></p>
           <ul id="site-named" class="services" aria-labelledby="site-title" aria-describedby="site-note"></ul>
-          <p id="others-title" class="section" hidden>Other services</p>
+          <h2 id="others-title" class="section" hidden>Other services</h2>
           <ul id="services" class="services" aria-label="Your services"></ul>
-          <p id="codes-empty" class="hint center" hidden></p>
+          <div id="codes-empty" class="empty" role="status" hidden>
+            <span id="empty-picture" class="icon"></span>
+            <h2 id="empty-title"></h2>
+            <p id="empty-text" class="lead"></p>
+          </div>
           <p id="updated" class="hint center"></p>
-          <p id="copied" class="sr-only" aria-live="polite"></p>
         </div>
-        <button id="lock" class="secondary" type="button">Lock now</button>
-        <p id="lock-hint" class="hint"></p>
+        <p id="lock-hint" class="hint center"></p>
       </section>
-
-      <button id="settings" class="link" type="button" hidden>Settings</button>
-
-      <p class="version" id="version"></p>
     </main>
+
+    <footer id="dock" hidden>
+      <!-- The app's bottom bar, with the notch its round button sits in. -->
+      <svg class="dock-shape" viewBox="0 0 360 57" width="360" height="57" aria-hidden="true">
+        <rect class="dock-gap" x="136" y="1" width="88" height="40"/>
+        <path d="M-2 1H137.96A13 13 0 0 1 150.38 10.16A31 31 0 0 0 209.62 10.16A13 13 0 0 1 222.04 1H362V60H-2Z"/>
+      </svg>
+      <button id="settings" type="button" title="Settings" aria-label="Settings"><span class="icon icon-settings"></span><span class="button-text">Settings</span></button>
+      <button id="lock" type="button" title="Lock now" aria-label="Lock now"><span class="icon icon-lock"></span><span class="button-text">Lock now</span></button>
+      <button id="search-open" class="icon-button" type="button" title="Search" aria-label="Search your services"><span class="icon icon-search"></span></button>
+    </footer>
+
+    <p id="copied" class="toast" role="status"></p>
   </body>
 </html>

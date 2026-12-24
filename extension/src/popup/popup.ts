@@ -9,6 +9,7 @@ import { lockHintText, lockReasonText } from '../settings/choices.js';
 import { autoLockMinutes, lockWithComputer } from '../settings/prefs.js';
 import { pairingRecord } from '../sync/store.js';
 import { clearNotice, disconnect, notice, sync } from '../sync/sync.js';
+import { addPasswordButtons } from '../ui/password.js';
 import { clearCodes, renderCodes } from './codes.js';
 import { MIN_LENGTH, SCORE_LABELS, problem, score } from '../lock/strength.js';
 import { isPong } from '../messages.js';
@@ -27,12 +28,14 @@ const views: Record<LockState, HTMLElement> = {
 };
 
 const settingsButton = element<HTMLButtonElement>('settings');
+addPasswordButtons();
 
 function show(view: LockState): void {
   for (const [name, section] of Object.entries(views)) section.hidden = name !== view;
   document.body.dataset.view = view;
-  settingsButton.hidden = view === 'new';
-  const focus = { new: 'setup-password', locked: 'unlock-password', unlocked: 'lock' }[view];
+  element('dock').hidden = view === 'new';
+  // Unlocked, the page itself: from there Tab reaches the first code, and typing searches.
+  const focus = { new: 'setup-password', locked: 'unlock-password', unlocked: 'content' }[view];
   element(focus).focus();
   void showPasskey(view);
   if (view === 'unlocked') void showPairing();
@@ -115,14 +118,15 @@ function passkeyTab(): void {
 
 /** Runs `work` with `button` disabled and showing `busyText`, as Argon2 takes a moment. */
 async function busy<T>(button: HTMLButtonElement, busyText: string, work: () => Promise<T>): Promise<T> {
-  const text = button.textContent;
+  const words = button.querySelector('.button-text') ?? button;
+  const text = words.textContent;
   button.disabled = true;
-  button.textContent = busyText;
+  words.textContent = busyText;
   try {
     return await work();
   } finally {
     button.disabled = false;
-    button.textContent = text;
+    words.textContent = text;
   }
 }
 
@@ -247,7 +251,6 @@ passkeyUnlockSubmit.addEventListener('click', () => {
   );
 });
 
-element('version').textContent = `Version ${chrome.runtime.getManifest().version}`;
 void state().then(show);
 report('popup_opened');
 

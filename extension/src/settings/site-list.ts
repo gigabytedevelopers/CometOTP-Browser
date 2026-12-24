@@ -13,7 +13,7 @@ export type SiteKind = 'filled' | 'hidden';
 
 /** A service with sites, as the list shows it. */
 export interface SiteService {
-  service: Pick<Service, 'id' | 'issuer' | 'label' | 'tags'>;
+  service: Pick<Service, 'id' | 'issuer' | 'label' | 'icon' | 'initials' | 'badge' | 'tags'>;
   filled: string[];
   hidden: string[];
 }
