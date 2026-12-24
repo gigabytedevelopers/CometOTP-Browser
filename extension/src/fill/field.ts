@@ -163,7 +163,8 @@ async function openMenu(): Promise<void> {
     width: `${MENU_WIDTH}px`,
     height: '0',
     border: '0',
-    'border-radius': '8px',
+    // The menu page's own corners (static/fill/menu.css).
+    'border-radius': '12px',
     'box-shadow': '0 4px 16px rgba(0, 0, 0, 0.25)',
     'color-scheme': 'normal',
   });

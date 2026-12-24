@@ -4,30 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>CometOTP</title>
+    <link rel="stylesheet" href="../ui/ui.css">
     <link rel="stylesheet" href="menu.css">
     <script type="module" src="menu.js"></script>
   </head>
   <body>
     <main id="menu">
       <header>
-        <span class="mark" aria-hidden="true"></span>
-        <span>Fill a code into <strong id="site"></strong></span>
+        <span class="logo" role="img" aria-label="CometOTP"></span>
+        <p class="lead">Fill a code into <strong id="site"></strong></p>
       </header>
       <p id="message" class="message" role="status" hidden></p>
       <div id="choose" hidden>
         <ul id="offered" class="services" aria-label="Services for this site"></ul>
         <p id="none" class="hint" hidden></p>
         <p id="removed" class="hint" role="status" hidden></p>
-        <input id="search" type="search" placeholder="Search all services" aria-label="Search all services" autocomplete="off" spellcheck="false">
-        <p id="others-title" class="section" hidden></p>
+        <div class="search">
+          <input id="search" type="search" placeholder="Search all services" aria-label="Search all services" autocomplete="off" spellcheck="false">
+          <span class="icon icon-search"></span>
+        </div>
+        <h2 id="others-title" class="section" hidden></h2>
         <ul id="found" class="services others" aria-labelledby="others-title"></ul>
         <p id="no-match" class="hint" hidden>No service matches your search.</p>
       </div>
       <div id="confirm" hidden>
         <p id="confirm-text" class="message"></p>
         <div class="actions">
-          <button id="confirm-cancel" class="secondary" type="button">Cancel</button>
-          <button id="confirm-fill" type="button">Fill anyway</button>
+          <button id="confirm-cancel" class="button tonal" type="button">Cancel</button>
+          <button id="confirm-fill" class="button" type="button">Fill anyway</button>
         </div>
       </div>
     </main>

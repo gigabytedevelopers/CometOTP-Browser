@@ -1,88 +1,43 @@
-:root {
-  color-scheme: light dark;
-  --brand: #29339b;
-  --on-brand: #ffffff;
-  --text: #1b1b1f;
-  --muted: #5d5e66;
-  --background: #ffffff;
-  --field: #f2f1f7;
-  --outline: #c6c5d0;
-  --radius: 8px;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --brand: #bdc2ff;
-    --on-brand: #121a6b;
-    --text: #e4e1e6;
-    --muted: #c6c5d0;
-    --background: #1b1b1f;
-    --field: #2a2a2e;
-    --outline: #46464f;
-  }
-}
-
-[hidden] {
-  display: none !important;
-}
-
+/* The menu in a code field: the app's rows, in a frame the size of what it holds. */
 html,
 body {
-  margin: 0;
   background: transparent;
-  color: var(--text);
-  font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-}
-
-main {
-  box-sizing: border-box;
-  padding: 10px;
-  border: 1px solid var(--outline);
-  border-radius: var(--radius);
-  background: var(--background);
-}
-
-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 6px;
-  color: var(--muted);
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-/* CometOTP's mark, in the theme's brand colour. */
-.mark {
-  flex: none;
-  width: 20px;
-  height: 14px;
-  background: var(--brand);
-  mask: url(../icons/mark.svg) center / contain no-repeat;
-}
-
-header strong {
-  color: var(--text);
-}
-
-p {
-  margin: 4px 0;
-}
-
-.message {
   font-size: 13px;
 }
 
+main {
+  padding: 14px 10px 10px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+header {
+  display: grid;
+  gap: 6px;
+  margin: 0 4px 8px;
+}
+
+.logo {
+  width: 112px;
+  height: 17.8px;
+}
+
+header .lead {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.message,
 .hint {
-  font-size: 12px;
-  color: var(--muted);
+  margin: 4px;
 }
 
 .services {
-  list-style: none;
-  margin: 0 -4px;
+  margin: 0;
   padding: 0;
+  list-style: none;
 }
 
 .services li {
@@ -94,134 +49,108 @@ p {
 .services.others {
   max-height: 200px;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--outline) transparent;
 }
 
 .section {
-  margin: 8px 0 2px;
-  font-size: 12px;
-  font-weight: 600;
+  margin: 10px 4px 2px;
   color: var(--muted);
+  font-size: 12px;
 }
 
 .service {
   display: flex;
+  flex: 1;
   align-items: center;
-  gap: 10px;
-  width: 100%;
+  gap: 12px;
+  min-width: 0;
+  min-height: 48px;
   margin: 0;
-  padding: 6px 4px;
+  padding: 6px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius);
   background: none;
-  color: var(--text);
-  font: inherit;
   text-align: left;
-  cursor: pointer;
 }
 
 .service:hover,
 .service:focus-visible {
-  background: var(--field);
-  outline: none;
+  background: var(--surface-variant);
 }
 
-/* Takes a service off what this site is offered. */
-.forget {
-  flex: none;
-  width: 28px;
-  height: 28px;
-  margin: 0 0 0 2px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  color: var(--muted);
-  font: inherit;
-  font-size: 18px;
-  line-height: 1;
-  cursor: pointer;
+.service:focus-visible {
+  outline-offset: -2px;
 }
 
-.forget:hover,
-.forget:focus-visible {
-  background: var(--field);
-  color: var(--text);
-  outline: none;
+.tile {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius);
+  font-size: 16px;
 }
 
-.badge {
-  flex: none;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 700;
+.tile img {
+  width: 26px;
+  height: 26px;
 }
 
 .names {
   flex: 1;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
 }
 
 .issuer,
 .label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: block;
 }
 
 .issuer {
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .label {
+  color: var(--muted);
   font-size: 12px;
+}
+
+/* Takes a service off what this site is offered. */
+.forget {
+  width: 32px;
+  height: 32px;
   color: var(--muted);
 }
 
-input {
-  box-sizing: border-box;
-  width: 100%;
-  margin: 6px 0 2px;
-  font: inherit;
-  padding: 7px 9px;
-  border: 1px solid var(--outline);
-  border-radius: var(--radius);
-  background: var(--background);
-  color: var(--text);
+.forget .icon {
+  width: 18px;
+  height: 18px;
 }
 
-input:focus-visible,
-button:focus-visible {
-  outline: 2px solid var(--brand);
-  outline-offset: 1px;
+.search {
+  margin: 8px 0 2px;
+}
+
+.search input {
+  height: 40px;
+  font-size: 14px;
+}
+
+.search .icon {
+  top: 9px;
 }
 
 .actions {
   display: flex;
   gap: 8px;
-  margin-top: 8px;
+  margin-top: 12px;
 }
 
-.actions button {
+.actions .button {
   flex: 1;
-  font: inherit;
-  font-weight: 600;
-  padding: 8px;
-  border: 0;
-  border-radius: var(--radius);
-  background: var(--brand);
-  color: var(--on-brand);
-  cursor: pointer;
-}
-
-.actions button.secondary {
-  background: none;
-  color: var(--brand);
-  border: 1px solid var(--brand);
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
 }
